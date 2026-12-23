@@ -248,7 +248,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </button>
             <div className="flex items-center gap-3 pr-6">
               <img
-                src="/apple-touch-icon.png"
+                src={`${import.meta.env.BASE_URL}apple-touch-icon.png`}
                 alt="SPANISH TIME"
                 className="w-11 h-11 rounded-2xl shrink-0"
               />
