@@ -1,0 +1,246 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() <= 10 && val.matches('^(\\d{4}-\\d{2}-\\d{2})?$');
+    }
+
+    function isValidSkillBreakdown(skills) {
+      return skills is map
+        && skills.keys().hasAll(['grammar', 'vocabulary', 'pronunciation', 'peninsularIdioms'])
+        && skills.keys().hasOnly(['grammar', 'vocabulary', 'pronunciation', 'peninsularIdioms'])
+        && isIntInRange(skills.grammar, 0, 100)
+        && isIntInRange(skills.vocabulary, 0, 100)
+        && isIntInRange(skills.pronunciation, 0, 100)
+        && isIntInRange(skills.peninsularIdioms, 0, 100);
+    }
+
+    function isValidStringArray(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 128));
+    }
+
+    function isValidLevel(lvl) {
+      return lvl in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
+    function isValidAvatarPreset(preset) {
+      return preset in ['google', 'custom', 'blue', 'indigo', 'emerald', 'amber', 'rose', 'violet'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'avatarPreset',
+          'level',
+          'xp',
+          'streakDays',
+          'longestStreak',
+          'lastStreakDate',
+          'lastActiveDate',
+          'todayActionDate',
+          'todayActionsCount',
+          'completedLessonIds',
+          'messagesCount',
+          'voiceCallsCount',
+          'verbsPracticedCount',
+          'wordsLearnedCount',
+          'accuracyRate',
+          'favoriteVerbIds',
+          'skillBreakdown',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'avatarPreset',
+          'level',
+          'xp',
+          'streakDays',
+          'longestStreak',
+          'lastStreakDate',
+          'lastActiveDate',
+          'todayActionDate',
+          'todayActionsCount',
+          'completedLessonIds',
+          'messagesCount',
+          'voiceCallsCount',
+          'verbsPracticedCount',
+          'wordsLearnedCount',
+          'accuracyRate',
+          'favoriteVerbIds',
+          'skillBreakdown',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.email is string
+        && data.email.size() <= 254
+        && data.photoURL is string
+        && data.photoURL.size() <= 2048
+        && isValidAvatarPreset(data.avatarPreset)
+        && isValidLevel(data.level)
+        && isIntInRange(data.xp, 0, 10000000)
+        && isIntInRange(data.streakDays, 0, 100000)
+        && isIntInRange(data.longestStreak, 0, 100000)
+        && isValidDateKey(data.lastStreakDate)
+        && data.lastActiveDate is string
+        && data.lastActiveDate.size() <= 40
+        && isValidDateKey(data.todayActionDate)
+        && isIntInRange(data.todayActionsCount, 0, 10000)
+        && isValidStringArray(data.completedLessonIds, 100)
+        && isIntInRange(data.messagesCount, 0, 1000000)
+        && isIntInRange(data.voiceCallsCount, 0, 100000)
+        && isIntInRange(data.verbsPracticedCount, 0, 1000000)
+        && isIntInRange(data.wordsLearnedCount, 0, 1000000)
+        && isIntInRange(data.accuracyRate, 0, 100)
+        && isValidStringArray(data.favoriteVerbIds, 300)
+        && isValidSkillBreakdown(data.skillBreakdown)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserAvatar(data, userId) {
+      return data.keys().hasAll(['ownerId', 'dataUrl', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'dataUrl', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.dataUrl is string
+        && data.dataUrl.size() <= 45000
+        && data.dataUrl.matches('^(|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$')
+        && data.updatedAt is timestamp;
+    }
+
+    // Owner-only user profile & learning progress (PII strictly isolated)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update display profile (name / avatar choice)
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'avatarPreset', 'updatedAt'])
+          // Action: Change CEFR level manually
+          || incoming().diff(existing()).affectedKeys().hasOnly(['level', 'updatedAt'])
+          // Action: Record real learning activity, progress, XP, and daily streak
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'level',
+            'xp',
+            'streakDays',
+            'longestStreak',
+            'lastStreakDate',
+            'lastActiveDate',
+            'todayActionDate',
+            'todayActionsCount',
+            'completedLessonIds',
+            'messagesCount',
+            'voiceCallsCount',
+            'verbsPracticedCount',
+            'wordsLearnedCount',
+            'accuracyRate',
+            'favoriteVerbIds',
+            'skillBreakdown',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerified() && isValidId(userId) && isOwner(userId);
+
+      // Isolated custom avatar document (avoids bloating the hot progress document)
+      match /avatar/{avatarId} {
+        allow get: if isValidId(userId) && isValidId(avatarId) && isOwner(userId) && avatarId == 'current';
+        allow list: if false;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(avatarId)
+          && avatarId == 'current'
+          && isOwner(userId)
+          && isValidUserAvatar(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(avatarId)
+          && avatarId == 'current'
+          && isOwner(userId)
+          && isValidUserAvatar(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['dataUrl', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow delete: if isVerified()
+          && isValidId(userId)
+          && isValidId(avatarId)
+          && avatarId == 'current'
+          && isOwner(userId);
+      }
+    }
+  }
+}

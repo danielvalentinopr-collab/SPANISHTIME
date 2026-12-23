@@ -1,0 +1,451 @@
+import React, { useState } from "react";
+import {
+  Languages,
+  Volume2,
+  Copy,
+  Check,
+  ArrowLeftRight,
+  Clock,
+  Edit3,
+  AlertCircle,
+  Loader2,
+  X,
+} from "lucide-react";
+import { TranslationBreakdown, AlignmentPair } from "../types";
+import { speakCastellano, playChime } from "../utils/speech";
+
+interface TranslateSectionProps {
+  onTranslateSuccess?: () => void;
+}
+
+export const TranslateSection: React.FC<TranslateSectionProps> = ({
+  onTranslateSuccess,
+}) => {
+  const [direction, setDirection] = useState<"es_to_ro" | "ro_to_es">("ro_to_es");
+  const [inputText, setInputText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [breakdown, setBreakdown] = useState<TranslationBreakdown | null>(null);
+  const [activeTokenId, setActiveTokenId] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [isEditingSource, setIsEditingSource] = useState(true);
+
+  const handleSwapDirection = () => {
+    playChime("pop");
+    const newDir = direction === "es_to_ro" ? "ro_to_es" : "es_to_ro";
+    setDirection(newDir);
+    setActiveTokenId(null);
+    setErrorMsg(null);
+
+    if (breakdown?.translatedText) {
+      setInputText(breakdown.translatedText);
+    }
+    setBreakdown(null);
+    setIsEditingSource(true);
+  };
+
+  const handleClear = () => {
+    setInputText("");
+    setBreakdown(null);
+    setActiveTokenId(null);
+    setErrorMsg(null);
+    setIsEditingSource(true);
+  };
+
+  const handleTranslate = async () => {
+    const textToRun = inputText.trim();
+    if (!textToRun || loading) return;
+
+    setLoading(true);
+    setErrorMsg(null);
+    setActiveTokenId(null);
+
+    const sourceLang = direction === "es_to_ro" ? "es" : "ro";
+    const targetLang = direction === "es_to_ro" ? "ro" : "es";
+
+    try {
+      const response = await fetch("/api/translate/breakdown", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: textToRun,
+          sourceLang,
+          targetLang,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data?.error) {
+        setErrorMsg(
+          data?.error ||
+            "Nu am putut realiza traducerea acum. Te rugăm să încerci din nou."
+        );
+        playChime("error");
+        return;
+      }
+
+      setBreakdown(data as TranslationBreakdown);
+      setIsEditingSource(false);
+      playChime("pop");
+      onTranslateSuccess?.();
+    } catch (error) {
+      console.error("Error translating breakdown:", error);
+      setErrorMsg("Eroare de conexiune. Verifică rețeaua și încearcă din nou.");
+      playChime("error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopy = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const activeToken: AlignmentPair | undefined = breakdown?.alignmentPairs?.find(
+    (p) => p.id === activeTokenId
+  );
+
+  const spanishText = breakdown
+    ? direction === "es_to_ro"
+      ? breakdown.sourceText
+      : breakdown.translatedText
+    : "";
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6 animate-fadeIn">
+      {/* Header & Language Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight font-display">
+            Traducere și analiză
+          </h1>
+          <p className="text-sm text-slate-500">
+            Traducere fidelă în spaniola standard din Spania (Castellano), cu explicație pe cuvinte și timpuri verbale.
+          </p>
+        </div>
+
+        <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200/90 p-1 rounded-full self-start sm:self-auto shadow-2xs">
+          <span className="px-3 py-1.5 text-xs font-semibold text-slate-700 whitespace-nowrap">
+            {direction === "es_to_ro" ? "Spaniolă" : "Română"}
+          </span>
+
+          <button
+            type="button"
+            onClick={handleSwapDirection}
+            className="p-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-600 transition-colors"
+            title="Inversează direcția"
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+          </button>
+
+          <span className="px-3 py-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap">
+            {direction === "es_to_ro" ? "Română" : "Spaniolă"}
+          </span>
+        </div>
+      </div>
+
+      {/* Two-Column Translator */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        {/* Source */}
+        <div className="bg-white border border-slate-200/85 rounded-3xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <span className="text-xs font-semibold text-slate-500">
+                {direction === "es_to_ro" ? "Spaniolă" : "Română"}
+              </span>
+
+              <div className="flex items-center gap-3">
+                {breakdown && !isEditingSource && (
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingSource(true)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Editează</span>
+                  </button>
+                )}
+                {(inputText || breakdown) && (
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-slate-700"
+                    title="Șterge textul"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Șterge</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {breakdown && !isEditingSource ? (
+              <div className="space-y-4">
+                <p className="text-base font-medium text-slate-900 leading-relaxed">
+                  {breakdown.sourceText}
+                </p>
+                {breakdown.alignmentPairs?.length > 0 && (
+                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-start content-start gap-1.5">
+                    {breakdown.alignmentPairs.map((pair) => {
+                      const isSelected = activeTokenId === pair.id;
+                      return (
+                        <button
+                          key={`src-${pair.id}`}
+                          type="button"
+                          onClick={() => setActiveTokenId(pair.id)}
+                          style={{
+                            backgroundColor: isSelected ? pair.color : `${pair.color}14`,
+                            borderColor: isSelected ? pair.color : `${pair.color}40`,
+                            color: isSelected ? "#FFFFFF" : "#0F172A",
+                          }}
+                          className="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-transform hover:scale-[1.02]"
+                        >
+                          {pair.sourceToken}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <textarea
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    handleTranslate();
+                  }
+                }}
+                placeholder={
+                  direction === "es_to_ro"
+                    ? "Scrie sau lipește un text în spaniolă..."
+                    : "Scrie sau lipește un text în română..."
+                }
+                rows={5}
+                className="w-full bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none resize-none leading-relaxed"
+              />
+            )}
+          </div>
+
+          <div className="pt-2 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={handleTranslate}
+              disabled={loading || !inputText.trim()}
+              className="btn-primary px-6 py-2.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-50"
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Languages className="w-4 h-4" />
+              )}
+              <span>{loading ? "Se traduce..." : "Traduce"}</span>
+            </button>
+            <span className="text-[11px] text-slate-400 hidden sm:inline">
+              Ctrl + Enter
+            </span>
+          </div>
+        </div>
+
+        {/* Target */}
+        <div className="bg-white border border-slate-200/85 rounded-3xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <span className="text-xs font-semibold text-blue-600">
+              {direction === "es_to_ro" ? "Română" : "Spaniolă (Castellano)"}
+            </span>
+
+            {breakdown && (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => speakCastellano(spanishText)}
+                  className="p-1.5 rounded-full hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors"
+                  title="Ascultă pronunția în spaniolă"
+                >
+                  <Volume2 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(breakdown.translatedText)}
+                  className="p-1.5 rounded-full hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors"
+                  title="Copiază traducerea"
+                >
+                  {copied ? (
+                    <Check className="w-4 h-4 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {errorMsg ? (
+            <div className="min-h-[140px] flex flex-col items-start justify-center gap-2 text-rose-700 bg-rose-50/70 border border-rose-200 rounded-2xl p-4 text-sm">
+              <div className="flex items-center gap-2 font-semibold">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>Traducerea nu a reușit</span>
+              </div>
+              <p className="text-xs text-rose-600 leading-relaxed">{errorMsg}</p>
+            </div>
+          ) : loading ? (
+            <div className="min-h-[140px] flex items-center gap-2 text-sm text-slate-500">
+              <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+              <span>Se verifică gramatica și traducerile...</span>
+            </div>
+          ) : breakdown ? (
+            <div className="space-y-4">
+              {/* Full crystal-clear translated text */}
+              <p className="text-base sm:text-[17px] font-semibold text-slate-900 leading-relaxed">
+                {breakdown.translatedText}
+              </p>
+
+              {/* Interactive aligned words */}
+              {breakdown.alignmentPairs?.length > 0 && (
+                <div className="pt-3 border-t border-slate-100 space-y-2">
+                  <div className="text-[11px] text-slate-400">
+                    Apasă pe un cuvânt pentru explicație:
+                  </div>
+                  <div className="flex flex-wrap items-start content-start gap-1.5">
+                    {breakdown.alignmentPairs.map((pair) => {
+                      const isSelected = activeTokenId === pair.id;
+                      return (
+                        <button
+                          key={`tgt-${pair.id}`}
+                          type="button"
+                          onClick={() => setActiveTokenId(pair.id)}
+                          style={{
+                            backgroundColor: isSelected ? pair.color : `${pair.color}14`,
+                            borderColor: isSelected ? pair.color : `${pair.color}40`,
+                            color: isSelected ? "#FFFFFF" : "#0F172A",
+                          }}
+                          className="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-transform hover:scale-[1.02]"
+                        >
+                          {pair.targetToken}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="min-h-[140px] text-sm text-slate-400 flex items-center">
+              Traducerea corectă și analiza pe cuvinte vor apărea aici.
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Selected Word Explanation */}
+      {activeToken && (
+        <div className="bg-blue-50/70 border border-blue-200/80 rounded-3xl p-5 space-y-2 animate-fadeIn">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-blue-100">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="w-2.5 h-2.5 rounded-full"
+                style={{ backgroundColor: activeToken.color }}
+              />
+              <span className="text-base font-bold text-slate-900">
+                {activeToken.sourceToken}
+                <span className="text-slate-400 mx-1.5 font-normal">→</span>
+                {activeToken.targetToken}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  speakCastellano(
+                    direction === "es_to_ro"
+                      ? activeToken.sourceToken
+                      : activeToken.targetToken
+                  )
+                }
+                className="p-1.5 rounded-full bg-white hover:bg-blue-100 text-blue-600 transition-colors"
+                title="Ascultă"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="text-xs text-slate-600">
+              <span className="font-semibold text-blue-700">{activeToken.role}</span>
+              {activeToken.lemma && (
+                <span>
+                  {" "}
+                  · Bază: <strong className="text-slate-800">{activeToken.lemma}</strong>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <p className="text-sm text-slate-700 leading-relaxed">
+            {activeToken.explanation}
+          </p>
+        </div>
+      )}
+
+      {/* Tense Breakdown */}
+      {breakdown && (
+        <div className="bg-white border border-slate-200/85 rounded-3xl p-5 sm:p-7 space-y-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] animate-fadeIn">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+            <Clock className="w-4 h-4 text-blue-600" />
+            <h3 className="text-base font-bold text-slate-900 font-display">
+              Timpuri verbale detectate
+            </h3>
+          </div>
+
+          {breakdown.tenseDetails && breakdown.tenseDetails.length > 0 ? (
+            <div className="space-y-3">
+              {breakdown.tenseDetails.map((detail, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 space-y-2"
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="font-bold text-blue-700">{detail.tenseName}</span>
+                    {detail.verbForm && (
+                      <span className="text-slate-500">
+                        · „<strong className="text-slate-900">{detail.verbForm}</strong>”
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {detail.explanation}
+                  </p>
+
+                  {detail.timeMarkers && detail.timeMarkers.length > 0 && (
+                    <div className="text-xs text-slate-500 pt-1">
+                      Indicatori: {detail.timeMarkers.join(" · ")}
+                    </div>
+                  )}
+
+                  {detail.whyInSpain && (
+                    <div className="text-xs sm:text-sm text-blue-800 bg-blue-50/70 px-3.5 py-2.5 rounded-xl">
+                      {detail.whyInSpain}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500">
+              Nu a fost detectat un verb conjugat principal.
+            </p>
+          )}
+
+          {breakdown.castellanoAdvice && (
+            <div className="pt-3 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+              <span className="font-semibold text-blue-700">Notă de limbă: </span>
+              {breakdown.castellanoAdvice}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

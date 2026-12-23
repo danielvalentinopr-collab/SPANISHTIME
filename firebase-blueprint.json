@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile and real daily learning progress for SPANISH TIME.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "User editable display name."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254,
+          "format": "email",
+          "description": "User email address (PII, strictly owner-only)."
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048,
+          "description": "Google account photo URL or empty string."
+        },
+        "avatarPreset": {
+          "type": "string",
+          "enum": ["google", "custom", "blue", "indigo", "emerald", "amber", "rose", "violet"],
+          "description": "Active avatar source preset."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"],
+          "description": "Active CEFR Spanish level."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total experience points earned."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Current consecutive days with at least one real learning action."
+        },
+        "longestStreak": {
+          "type": "integer",
+          "description": "Highest consecutive daily streak achieved."
+        },
+        "lastStreakDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "description": "Local YYYY-MM-DD date of the last qualifying daily action."
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp string of the most recent learning action."
+        },
+        "todayActionDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "description": "Local YYYY-MM-DD date corresponding to todayActionsCount."
+        },
+        "todayActionsCount": {
+          "type": "integer",
+          "description": "Number of real learning actions completed on todayActionDate."
+        },
+        "completedLessonIds": {
+          "type": "array",
+          "description": "Completed lesson IDs (bounded to 100 entries)."
+        },
+        "messagesCount": {
+          "type": "integer",
+          "description": "Total practice messages sent."
+        },
+        "voiceCallsCount": {
+          "type": "integer",
+          "description": "Total voice calls completed with Oso."
+        },
+        "verbsPracticedCount": {
+          "type": "integer",
+          "description": "Total verb practice sessions completed."
+        },
+        "wordsLearnedCount": {
+          "type": "integer",
+          "description": "Total vocabulary words practiced or learned."
+        },
+        "accuracyRate": {
+          "type": "integer",
+          "description": "Average practice accuracy percentage (0 to 100)."
+        },
+        "favoriteVerbIds": {
+          "type": "array",
+          "description": "Saved favorite verb infinitives (bounded to 300 entries)."
+        },
+        "skillBreakdown": {
+          "type": "object",
+          "description": "Percentage scores for grammar, vocabulary, pronunciation, and peninsularIdioms."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "avatarPreset",
+        "level",
+        "xp",
+        "streakDays",
+        "longestStreak",
+        "lastStreakDate",
+        "lastActiveDate",
+        "todayActionDate",
+        "todayActionsCount",
+        "completedLessonIds",
+        "messagesCount",
+        "voiceCallsCount",
+        "verbsPracticedCount",
+        "wordsLearnedCount",
+        "accuracyRate",
+        "favoriteVerbIds",
+        "skillBreakdown",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserAvatar": {
+      "title": "UserAvatar",
+      "description": "Optional resized custom profile photo stored separately from the compact progress document.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID owning this avatar."
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 45000,
+          "pattern": "^(|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$",
+          "description": "Compressed image data URL or empty string."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when avatar was saved."
+        }
+      },
+      "required": ["ownerId", "dataUrl", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Owner-only learner profile, CEFR level, XP, and real daily streak."
+    },
+    "/users/{userId}/avatar/current": {
+      "schema": { "$ref": "UserAvatar" },
+      "description": "Owner-only custom profile avatar data URL isolated from the hot progress document."
+    }
+  }
+}
