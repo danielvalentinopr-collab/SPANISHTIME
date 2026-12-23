@@ -11,6 +11,17 @@ const PORT = 3000;
 
 app.use(express.json({ limit: "15mb" }));
 
+// Allow optional cross-origin frontend deployments (e.g. GitHub Pages via VITE_API_BASE_URL)
+app.use("/api", (req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+  next();
+});
+
 // Shared Gemini clients (module-scope cached, initialized lazily after dotenv.config())
 let genAI: GoogleGenAI | null = null;
 function getGenAI(): GoogleGenAI {
@@ -316,8 +327,8 @@ function generateOsoFallback(message: string, userLevel: string = "A2") {
   } else if (lower.includes("hola") || lower.includes("buenos días") || lower.includes("buenas tardes")) {
     emotion = "proud";
     if (userLevel === "A1") {
-      reply = "¡Hola, amigo! Soy Oso. ¿Cómo estás hoy? ¿Bien o así así?";
-      romanianTranslation = "Salut, prietene! Eu sunt Oso. Cum ești astăzi? Bine sau așa și așa?";
+      reply = "¡Hola, amigo! ¿Cómo estás hoy? ¿Bien o así así?";
+      romanianTranslation = "Salut, prietene! Cum ești astăzi? Bine sau așa și așa?";
     } else {
       reply = "¡Hombre, hola de nuevo! Qué alegría charlar contigo. ¿Qué tal va el día? ¿Te apetece que hablemos un rato?";
       romanianTranslation = "Salutare din nou! Ce bucurie să vorbesc cu tine. Cum merge ziua? Ai chef să povestim puțin?";

@@ -9,6 +9,14 @@
  *     without the Chrome-breaking pause/resume keepAlive hack) if TTS hits 429 quota or offline.
  */
 
+import {
+  apiUrl,
+  isBackendLikelyUnavailable,
+  isStaticHostErrorResponse,
+  markBackendAvailable,
+  markBackendUnavailable,
+} from "./api";
+
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let activeAudioEl: HTMLAudioElement | null = null;
 let activeBufferSource: AudioBufferSourceNode | null = null;
@@ -193,19 +201,28 @@ function pickSpanishVoice(
     return FEMALE_VOICE_HINTS.some((h) => n.includes(h));
   };
 
+  const isNatural = (v: SpeechSynthesisVoice) => {
+    const n = v.name.toLowerCase();
+    return n.includes("natural") || n.includes("neural") || n.includes("online") || n.includes("google") || n.includes("enhanced") || n.includes("premium");
+  };
+
   if (preferMale) {
     return (
+      esSpain.find((v) => isMale(v) && !isFemale(v) && isNatural(v)) ||
       esSpain.find((v) => isMale(v) && !isFemale(v)) ||
+      esAny.find((v) => isMale(v) && !isFemale(v) && isNatural(v)) ||
       esAny.find((v) => isMale(v) && !isFemale(v)) ||
+      esSpain.find((v) => !isFemale(v) && isNatural(v)) ||
       esSpain.find((v) => !isFemale(v)) ||
       esAny.find((v) => !isFemale(v)) ||
+      esSpain.find((v) => isNatural(v)) ||
       esSpain[0] ||
       esAny[0] ||
       null
     );
   }
 
-  return esSpain.find((v) => isMale(v)) || esSpain[0] || esAny[0] || null;
+  return esSpain.find((v) => isMale(v) && isNatural(v)) || esSpain.find((v) => isMale(v)) || esSpain[0] || esAny[0] || null;
 }
 
 function cleanSpeechText(raw: string): string {
@@ -531,8 +548,8 @@ export async function playOsoVoice(
     return;
   }
 
-  // 2. Skip doomed network calls while Free Tier TTS quota cooldown is active
-  if (Date.now() < ttsQuotaCooldownUntil) {
+  // 2. Skip doomed network calls on static hosts (GitHub Pages) or while TTS quota cooldown is active
+  if (isBackendLikelyUnavailable() || Date.now() < ttsQuotaCooldownUntil) {
     if (token === activePlayToken) {
       speakCastellano(
         clean,
@@ -556,7 +573,7 @@ export async function playOsoVoice(
 
   let lastErr: any = null;
   try {
-    const res = await fetch("/api/practice/tts", {
+    const res = await fetch(apiUrl("/api/practice/tts"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: clean, rate }),
@@ -566,7 +583,10 @@ export async function playOsoVoice(
     clearTimeout(fetchTimeout);
     if (token !== activePlayToken || controller.signal.aborted) return;
 
-    if (res.status === 429) {
+    if (isStaticHostErrorResponse(res)) {
+      markBackendUnavailable();
+      lastErr = new Error(`Backend TTS unavailable (${res.status})`);
+    } else if (res.status === 429) {
       // Server already tried all TTS models; cool down briefly so calls stay instant with local male voice
       ttsQuotaCooldownUntil = Date.now() + 2 * 60 * 1000;
       lastErr = new Error("All TTS models quota exceeded (429)");
@@ -577,6 +597,7 @@ export async function playOsoVoice(
       if (token !== activePlayToken || controller.signal.aborted) return;
       if (!data?.audioBase64) throw new Error("Missing TTS audio payload");
 
+      markBackendAvailable();
       const entry: CachedTtsEntry = {
         base64: data.audioBase64,
         mimeType: data.mimeType || "audio/wav",

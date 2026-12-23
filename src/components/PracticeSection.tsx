@@ -37,6 +37,14 @@ import {
   VoiceRecorderSession,
   isMediaRecorderSupported,
 } from "../utils/audioRecorder";
+import {
+  apiUrl,
+  isBackendLikelyUnavailable,
+  isStaticHostErrorResponse,
+  markBackendAvailable,
+  markBackendUnavailable,
+} from "../utils/api";
+import { generateLocalOsoReply } from "../utils/localOsoFallback";
 
 interface PracticeSectionProps {
   progress: UserProgress;
@@ -103,32 +111,32 @@ const getInitialOsoMessage = (level: CEFRLevel): ChatMessage => {
     return {
       id: "intro-a1",
       sender: "oso",
-      text: "¡Hola! Soy Oso. Hablamos con palabras fáciles. ¿Cómo estás?",
+      text: "Hablamos con palabras fáciles. ¿Cómo estás?",
       timestamp: time,
       emotion: "calm",
-      audioText: "Hola, soy Oso. Hablamos con palabras fáciles. ¿Cómo estás?",
-      romanianTranslation: "Bună! Sunt Oso. Vorbim cu cuvinte ușoare. Cum ești?",
+      audioText: "Hablamos con palabras fáciles. ¿Cómo estás?",
+      romanianTranslation: "Vorbim cu cuvinte ușoare. Cum ești?",
     };
   }
   if (level === "A2") {
     return {
       id: "intro-a2",
       sender: "oso",
-      text: "¡Hola! Qué bien verte. ¿Qué tal tu día?",
+      text: "Qué bien verte. ¿Qué tal tu día?",
       timestamp: time,
       emotion: "calm",
-      audioText: "Hola, qué bien verte. ¿Qué tal tu día?",
-      romanianTranslation: "Bună! Ce bine te văd. Cum e ziua ta?",
+      audioText: "Qué bien verte. ¿Qué tal tu día?",
+      romanianTranslation: "Ce bine te văd. Cum e ziua ta?",
     };
   }
   return {
     id: "intro-main",
     sender: "oso",
-    text: "¡Hola! Soy Oso el Maestro. ¿Qué te apetece contarme hoy?",
+    text: "¿Qué te apetece contarme hoy?",
     timestamp: time,
     emotion: "calm",
-    audioText: "Hola, soy Oso el Maestro. ¿Qué te apetece contarme hoy?",
-    romanianTranslation: "Salut! Sunt Oso el Maestro. Ce ai chef să-mi povestești azi?",
+    audioText: "¿Qué te apetece contarme hoy?",
+    romanianTranslation: "Ce ai chef să-mi povestești azi?",
   };
 };
 
@@ -292,35 +300,48 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
       setMessages((prev) => [...prev, userMsg]);
 
       try {
-        const chatCtrl = new AbortController();
-        const chatTimer = setTimeout(() => chatCtrl.abort(), 16000);
-        let response: Response;
-        try {
-          response = await fetch("/api/practice/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              message: messageText,
-              chatHistory: historySnapshot,
-              userLevel: progress.level,
-              scenario: `Conversație liberă (${progress.level})`,
-              voiceMode: isCall,
-            }),
-            signal: chatCtrl.signal,
-          });
-        } finally {
-          clearTimeout(chatTimer);
+        let data: any = null;
+
+        if (!isBackendLikelyUnavailable()) {
+          try {
+            const chatCtrl = new AbortController();
+            const chatTimer = setTimeout(() => chatCtrl.abort(), 16000);
+            let response: Response;
+            try {
+              response = await fetch(apiUrl("/api/practice/chat"), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  message: messageText,
+                  chatHistory: historySnapshot,
+                  userLevel: progress.level,
+                  scenario: `Conversație liberă (${progress.level})`,
+                  voiceMode: isCall,
+                }),
+                signal: chatCtrl.signal,
+              });
+            } finally {
+              clearTimeout(chatTimer);
+            }
+
+            if (isStaticHostErrorResponse(response)) {
+              markBackendUnavailable();
+            } else if (response.ok) {
+              const rawBody = await response.text();
+              try {
+                data = rawBody ? JSON.parse(rawBody) : null;
+                if (data) markBackendAvailable();
+              } catch {
+                data = null;
+              }
+            }
+          } catch {
+            // Fall through to local Spanish responder so voice calls never break
+          }
         }
 
-        const rawBody = await response.text();
-        let data: any = null;
-        try {
-          data = rawBody ? JSON.parse(rawBody) : null;
-        } catch {
-          data = null;
-        }
-        if (!response.ok || !data) {
-          throw new Error(data?.error || "Oso nu a putut răspunde.");
+        if (!data) {
+          data = generateLocalOsoReply(messageText, progress.level);
         }
 
         const newEmotion: OsoEmotion = data.emotion || "calm";
@@ -432,44 +453,51 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
 
     let finalTranscript = "";
     if (recorder) {
-      setIsTranscribing(true);
-      isTranscribingRef.current = true;
-      try {
-        const recorded = await recorder.stop();
-        if (recorded && recorded.base64) {
-          const lastOsoMsg = [...messagesRef.current].reverse().find((m) => m.sender === "oso")?.text || "";
-          const trCtrl = new AbortController();
-          const trTimer = setTimeout(() => trCtrl.abort(), 15000);
-          let res: Response;
-          try {
-            res = await fetch("/api/practice/transcribe", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                audioBase64: recorded.base64,
-                mimeType: recorded.mimeType,
-                userLevel: progress.level,
-                context: callCaptionsRef.current || lastOsoMsg,
-              }),
-              signal: trCtrl.signal,
-            });
-          } finally {
-            clearTimeout(trTimer);
-          }
-          if (res.ok) {
-            const rawTr = await res.text();
+      if (!isBackendLikelyUnavailable()) {
+        setIsTranscribing(true);
+        isTranscribingRef.current = true;
+        try {
+          const recorded = await recorder.stop();
+          if (recorded && recorded.base64) {
+            const lastOsoMsg = [...messagesRef.current].reverse().find((m) => m.sender === "oso")?.text || "";
+            const trCtrl = new AbortController();
+            const trTimer = setTimeout(() => trCtrl.abort(), 15000);
+            let res: Response;
             try {
-              const data = rawTr ? JSON.parse(rawTr) : null;
-              const clean = typeof data?.transcript === "string" ? data.transcript.trim() : "";
-              if (clean) finalTranscript = clean;
-            } catch {}
+              res = await fetch(apiUrl("/api/practice/transcribe"), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  audioBase64: recorded.base64,
+                  mimeType: recorded.mimeType,
+                  userLevel: progress.level,
+                  context: callCaptionsRef.current || lastOsoMsg,
+                }),
+                signal: trCtrl.signal,
+              });
+            } finally {
+              clearTimeout(trTimer);
+            }
+            if (isStaticHostErrorResponse(res)) {
+              markBackendUnavailable();
+            } else if (res.ok) {
+              const rawTr = await res.text();
+              try {
+                const data = rawTr ? JSON.parse(rawTr) : null;
+                const clean = typeof data?.transcript === "string" ? data.transcript.trim() : "";
+                if (clean) finalTranscript = clean;
+                markBackendAvailable();
+              } catch {}
+            }
           }
+        } catch (err) {
+          console.warn("Server transcription failed:", err);
+        } finally {
+          setIsTranscribing(false);
+          isTranscribingRef.current = false;
         }
-      } catch (err) {
-        console.warn("Server transcription failed:", err);
-      } finally {
-        setIsTranscribing(false);
-        isTranscribingRef.current = false;
+      } else {
+        recorder.cancel();
       }
     }
 
@@ -639,30 +667,21 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     setLatestFeedback(null);
     setLastSubmittedUserText("");
 
-    const welcomeSpeech =
-      progress.level === "A1"
-        ? "¡Hola! Soy Oso. ¿Cómo estás hoy?"
-        : progress.level === "A2"
-        ? "¡Hola! Qué bien verte. ¿Qué tal tu día?"
-        : "¡Hola! Cuéntame algo en castellano; te corrijo al momento.";
-    const welcomeTranslation =
-      progress.level === "A1"
-        ? "Bună! Sunt Oso. Cum ești azi?"
-        : progress.level === "A2"
-        ? "Bună! Ce bine te văd. Cum e ziua ta?"
-        : "Salut! Povestește-mi ceva în spaniolă; te corectez imediat.";
-
-    setCallCaptions(welcomeSpeech);
-    setCallTranslation(welcomeTranslation);
+    setCallCaptions("");
+    setCallTranslation("");
     setShowCallTranslation(false);
     playChime("call_ring");
     if (welcomeTimerRef.current) {
       clearTimeout(welcomeTimerRef.current);
+      welcomeTimerRef.current = null;
     }
+    // Start listening right after the ring chime finishes
     welcomeTimerRef.current = setTimeout(() => {
       welcomeTimerRef.current = null;
-      speakOsoReply(welcomeSpeech);
-    }, 180);
+      if (practiceModeRef.current === "call") {
+        void startListening();
+      }
+    }, 320);
   };
 
   const handleEndCall = () => {
@@ -693,7 +712,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
 
     setIsTranslatingCall(true);
     try {
-      const response = await fetch("/api/translate/breakdown", {
+      const response = await fetch(apiUrl("/api/translate/breakdown"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: callCaptions, sourceLang: "es", targetLang: "ro" }),
@@ -729,7 +748,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
 
     setTranslatingMsgIds((prev) => ({ ...prev, [msg.id]: true }));
     try {
-      const res = await fetch("/api/translate/breakdown", {
+      const res = await fetch(apiUrl("/api/translate/breakdown"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: msg.text, sourceLang: "es", targetLang: "ro" }),
