@@ -167,7 +167,13 @@ function cleanJsonOutput(raw: string): string {
   if (text.endsWith("```")) {
     text = text.slice(0, -3);
   }
-  return text.trim();
+  text = text.trim();
+  const firstBrace = text.indexOf("{");
+  const lastBrace = text.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    return text.slice(firstBrace, lastBrace + 1);
+  }
+  return text;
 }
 
 function extractPromptFromContents(contents: any[]): string {
@@ -195,12 +201,14 @@ async function callGeminiWithFallback(options: {
   temperature?: number;
   thinkingLevel?: "minimal" | "low" | "medium" | "high";
   timeoutMs?: number;
+  modelOrder?: string[];
 }): Promise<string> {
   const ai = getGenAI();
   const inputPrompt = extractPromptFromContents(options.contents);
   const now = Date.now();
-  const activeModels = CANDIDATE_MODELS.filter((m) => now >= (textModelCooldowns.get(m) || 0));
-  const modelOrder = activeModels.length > 0 ? activeModels : CANDIDATE_MODELS;
+  const preferred = options.modelOrder && options.modelOrder.length > 0 ? options.modelOrder : CANDIDATE_MODELS;
+  const activeModels = preferred.filter((m) => now >= (textModelCooldowns.get(m) || 0));
+  const modelOrder = activeModels.length > 0 ? activeModels : preferred;
   const timeoutMs = options.timeoutMs ?? 18000;
   const mimeType = options.responseMimeType || "application/json";
   const responseFormat: any = {
@@ -808,73 +816,212 @@ function generateTranslateFallback(text: string, sourceLang: string = "auto", ta
   };
 }
 
-// 2. TRANSLATE & DEEP BREAKDOWN ENDPOINT
+const TRANSLATE_PALETTE = [
+  "#2563eb",
+  "#059669",
+  "#d97706",
+  "#db2777",
+  "#7c3aed",
+  "#0891b2",
+  "#dc2626",
+  "#4f46e5",
+  "#0d9488",
+  "#ea580c",
+];
+
+const TRANSLATE_BREAKDOWN_SCHEMA = {
+  type: "object",
+  properties: {
+    sourceText: { type: "string" },
+    translatedText: { type: "string" },
+    sourceLanguage: { type: "string", enum: ["es", "ro"] },
+    targetLanguage: { type: "string", enum: ["es", "ro"] },
+    alignmentPairs: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          sourceToken: { type: "string" },
+          targetToken: { type: "string" },
+          targetOrder: { type: "integer" },
+          color: { type: "string" },
+          role: { type: "string" },
+          lemma: { type: "string" },
+          explanation: { type: "string" },
+        },
+        required: ["id", "sourceToken", "targetToken", "targetOrder", "color", "role", "explanation"],
+      },
+    },
+    tensesDetected: {
+      type: "array",
+      items: { type: "string" },
+    },
+    tenseDetails: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          tenseName: { type: "string" },
+          verbForm: { type: "string" },
+          explanation: { type: "string" },
+          timeMarkers: {
+            type: "array",
+            items: { type: "string" },
+          },
+          whyInSpain: { type: "string" },
+        },
+        required: ["tenseName", "verbForm", "explanation"],
+      },
+    },
+    castellanoAdvice: { type: "string" },
+  },
+  required: [
+    "sourceText",
+    "translatedText",
+    "sourceLanguage",
+    "targetLanguage",
+    "alignmentPairs",
+    "tensesDetected",
+    "tenseDetails",
+  ],
+};
+
+function sanitizeTranslationBreakdown(raw: any, cleanInput: string, requestedSourceLang: string) {
+  const translatedText = typeof raw?.translatedText === "string" ? raw.translatedText.trim() : "";
+  if (!translatedText) {
+    throw new Error("Empty translation returned");
+  }
+
+  const srcLang = raw?.sourceLanguage === "ro" || raw?.sourceLanguage === "es"
+    ? raw.sourceLanguage
+    : requestedSourceLang === "ro"
+    ? "ro"
+    : "es";
+  const tgtLang = raw?.targetLanguage === "ro" || raw?.targetLanguage === "es"
+    ? raw.targetLanguage
+    : srcLang === "ro"
+    ? "es"
+    : "ro";
+
+  const rawPairs = Array.isArray(raw?.alignmentPairs) ? raw.alignmentPairs : [];
+  const alignmentPairs = rawPairs
+    .filter((p: any) => p && typeof p.sourceToken === "string" && typeof p.targetToken === "string")
+    .map((p: any) => ({
+      sourceToken: p.sourceToken.trim(),
+      targetToken: p.targetToken.trim(),
+      targetOrder: Number.isFinite(Number(p.targetOrder)) ? Number(p.targetOrder) : NaN,
+      color: typeof p.color === "string" && TRANSLATE_PALETTE.includes(p.color.toLowerCase())
+        ? p.color.toLowerCase()
+        : "",
+      role: typeof p.role === "string" && p.role.trim() ? p.role.trim() : "Element lexical",
+      lemma: typeof p.lemma === "string" ? p.lemma.trim() : "",
+      explanation: typeof p.explanation === "string" && p.explanation.trim()
+        ? p.explanation.trim()
+        : "Corespondență contextuală în traducere.",
+    }))
+    .filter((p: any) => p.sourceToken.length > 0 && p.targetToken.length > 0)
+    .map((p: any, idx: number) => ({
+      id: idx + 1,
+      sourceToken: p.sourceToken,
+      targetToken: p.targetToken,
+      targetOrder: Number.isFinite(p.targetOrder) && p.targetOrder >= 1 ? Math.round(p.targetOrder) : idx + 1,
+      color: p.color || TRANSLATE_PALETTE[idx % TRANSLATE_PALETTE.length],
+      role: p.role,
+      lemma: p.lemma,
+      explanation: p.explanation,
+    }));
+
+  // Normalize targetOrder to dense unique 1..N while preserving relative order
+  const orderSortable = alignmentPairs.map((p: any, idx: number) => ({ idx, order: p.targetOrder }));
+  orderSortable.sort((a: any, b: any) => (a.order !== b.order ? a.order - b.order : a.idx - b.idx));
+  orderSortable.forEach((item: any, rank: number) => {
+    alignmentPairs[item.idx].targetOrder = rank + 1;
+  });
+
+  const tenseDetails = Array.isArray(raw?.tenseDetails)
+    ? raw.tenseDetails
+        .filter((d: any) => d && typeof d.tenseName === "string" && d.tenseName.trim())
+        .map((d: any) => ({
+          tenseName: d.tenseName.trim(),
+          verbForm: typeof d.verbForm === "string" ? d.verbForm.trim() : "",
+          explanation: typeof d.explanation === "string" ? d.explanation.trim() : "",
+          timeMarkers: Array.isArray(d.timeMarkers)
+            ? d.timeMarkers.filter((m: any) => typeof m === "string" && m.trim()).map((m: string) => m.trim())
+            : [],
+          whyInSpain: typeof d.whyInSpain === "string" ? d.whyInSpain.trim() : "",
+        }))
+    : [];
+
+  const tensesDetected = Array.isArray(raw?.tensesDetected)
+    ? raw.tensesDetected.filter((t: any) => typeof t === "string" && t.trim())
+    : tenseDetails.map((d: any) => d.tenseName);
+
+  return {
+    sourceText: cleanInput,
+    translatedText,
+    sourceLanguage: srcLang,
+    targetLanguage: tgtLang,
+    alignmentPairs,
+    tensesDetected,
+    tenseDetails,
+    castellanoAdvice: typeof raw?.castellanoAdvice === "string" ? raw.castellanoAdvice.trim() : "",
+  };
+}
+
+// 2. TRANSLATE & DEEP BREAKDOWN ENDPOINT (high accuracy + long-sentence alignment + resilient fallback)
 app.post("/api/translate/breakdown", async (req, res) => {
   try {
-    const { text, sourceLang = "auto", targetLang = "ro" } = req.body;
+    const { text, sourceLang = "auto" } = req.body;
 
     if (!text || typeof text !== "string" || !text.trim()) {
       return res.status(400).json({ error: "Textul este obligatoriu." });
     }
 
     const cleanInput = text.trim();
+    const wordCount = cleanInput.split(/\s+/).filter(Boolean).length;
+    const isLongSentence = wordCount >= 14 || cleanInput.length >= 90;
+    const directionInstruction =
+      sourceLang === "ro"
+        ? "Romanian to standard Peninsular Spanish (Castellano from Spain)"
+        : sourceLang === "es"
+        ? "Peninsular Spanish (Castellano) to natural Romanian"
+        : "auto-detected source language (Romanian <-> Peninsular Spanish)";
 
     const systemPrompt = `You are a native RAE-certified linguist specializing in standard Peninsular Spanish (Castellano from Spain) and Romanian.
-Your absolute #1 priority is 100% GRAMMATICAL, LEXICAL, AND ORTHOGRAPHIC ACCURACY.
+Your absolute #1 priority is 100% GRAMMATICAL, LEXICAL, AND ORTHOGRAPHIC ACCURACY — including on LONG multi-clause sentences.
 
 STRICT TRANSLATION RULES:
 1. Romanian -> Spanish (Castellano):
-   - Produce 100% correct, idiomatic Peninsular Spanish (Castellano from Spain).
+   - Produce 100% correct, natural, complete Peninsular Spanish. NEVER drop or summarize any clause from long sentences.
    - MANDATORY exact diacritics and punctuation: á, é, í, ó, ú, ü, ñ, ¿...?, ¡...!.
-   - Use "vosotros/vosotras" + correct verb endings (-áis, -éis, -ís, -ad/-ed/-id) for informal plural "voi". Reserve "ustedes" strictly for formal "dumneavoastră".
+   - Use "vosotros/vosotras" + exact endings (-áis, -éis, -ís, -ad/-ed/-id) for informal plural "voi". Use "tú" for singular informal "tu". Reserve "ustedes" strictly for formal "dumneavoastră".
    - Use authentic Peninsular vocabulary: coche (not carro/auto), móvil (not celular), ordenador (not computadora), piso (not departamento), zumo (not jugo), patata (not papa), aparcar (not estacionar), conducir (not manejar), gafas (not lentes), piscina (not alberca).
-   - Apply exact RAE past tense rules: open time periods (hoy, esta mañana, esta semana, este mes, este año, ya, todavía no) MUST use Pretérito Perfecto Compuesto (he/has/ha/hemos/habéis/han + participiu). Closed past periods (ayer, anoche, el año pasado, en 2020) use Pretérito Indefinido.
-   - Apply exact gender/number agreement, personal "a" before specific people, contractions "al"/"del", SER vs ESTAR, POR vs PARA, and INDICATIVO vs SUBJUNTIVO (e.g. "cuando + viitor" -> Subjuntivo; "ojalá" -> Subjuntivo; "no creo que" -> Subjuntivo; "si + ireal" -> Imperfecto de Subjuntivo).
-   - Never translate literally if it sounds unnatural or wrong in Spanish (e.g., "îmi place" -> "me gusta/gustan", "am 20 de ani" -> "tengo 20 años", "mi-e foame" -> "tengo hambre", "este frig" -> "hace frío", "merg cu trenul" -> "voy en tren").
+   - Exact RAE past tense rules: open time periods (hoy, esta mañana, esta semana, este mes, este año, ya, todavía no) MUST use Pretérito Perfecto Compuesto (he/has/ha/hemos/habéis/han + participio). Closed past periods (ayer, anoche, el año pasado, en 2020) use Pretérito Indefinido.
+   - Exact gender/number agreement, personal "a" before specific people, contractions "al"/"del", SER vs ESTAR, POR vs PARA, and INDICATIVO vs SUBJUNTIVO ("cuando + viitor", "ojalá", "no creo que", "espero que", "antes de que", "para que", "si + ireal").
+   - Never translate idioms literally ("îmi place" -> "me gusta/gustan", "am 20 de ani" -> "tengo 20 años", "mi-e foame" -> "tengo hambre", "este frig" -> "hace frío", "merg cu trenul" -> "voy en tren", "să mergem" -> "vamos").
 2. Spanish -> Romanian:
-   - Translate into completely natural, grammatically accurate Romanian with full diacritics (ă, â, î, ș, ț).
-   - Double-check subtle Peninsular words (e.g., "coger" = a lua/prinde, "piso" = apartament, "zumo" = suc, "vosotros" = voi, "vale" = bine/OK, "quedar" = a se întâlni, "echar de menos" = a-i fi dor).
-3. Double-check every verb conjugation, accent mark, gender agreement, and preposition BEFORE emitting JSON.
+   - Translate EVERY clause into completely natural, accurate Romanian with full diacritics (ă, â, î, ș, ț).
+   - Handle Peninsular nuances accurately ("coger" = a lua/prinde, "piso" = apartament, "zumo" = suc, "vosotros" = voi, "vale" = bine/OK, "quedar" = a se întâlni, "echar de menos" = a-i fi dor, "apetece" = are chef/îi face plăcere).
+3. Double-check every verb conjugation, accent mark, agreement, and preposition BEFORE emitting JSON.
 
-WORD ALIGNMENT RULES ("alignmentPairs"):
-- Every meaningful word or tight multi-word phrase in sourceText MUST be mapped to its EXACT corresponding word/phrase in translatedText.
-- The concatenation of all targetToken values should read accurately and naturally, matching translatedText closely.
-- Assign role, lemma, and concise Romanian explanation accurately (mention exact tense, mood, person, gender, number, and any key Spain rule).
-- Use colors ONLY from: #2563eb, #059669, #d97706, #db2777, #7c3aed, #0891b2, #dc2626, #4f46e5, #0d9488, #ea580c.
+CRITICAL WORD & PHRASE ALIGNMENT RULES ("alignmentPairs") — ESPECIALLY FOR LONG SENTENCES:
+- Emit pairs strictly in the EXACT ORDER the segments appear inside "sourceText" (array order = left-to-right source reading order).
+- COVER 100% OF "sourceText" AND 100% OF "translatedText": every word from start to end must belong to exactly one pair — NO skipped words, NO duplicated words, NO invented tokens!
+- For short words/phrases that translate tightly together, GROUP them as one clean meaningful unit (e.g., "me he levantado" <-> "m-am trezit", "tengo que ir" <-> "trebuie să merg", "el coche rojo" <-> "mașina roșie", "a pesar de" <-> "în ciuda", "lo que" <-> "ceea ce", "sin embargo" <-> "cu toate acestea"). Keep chunks concise (1-4 words max per chunk) so every clause stays crystal-clear even in a 40-word sentence!
+- Assign "id" sequentially: 1, 2, 3, ... (matching source order).
+- Assign "targetOrder" as an integer (1..N) giving the EXACT left-to-right position where "targetToken" appears in "translatedText"! Example: if Spanish says "el coche" (targetOrder 1) + "rojo" (targetOrder 2) and Romanian flips the order, set targetOrder accordingly so sorting by targetOrder reconstructs "translatedText" faithfully!
+- Keep each "explanation" to ONE crisp, accurate Romanian sentence (mention exact tense, mood, person, gender, number, or Spain nuance).
+- Use "color" ONLY from: ${TRANSLATE_PALETTE.join(", ")} (cycle cleanly so adjacent chunks have different colors).
 
 TENSE ANALYSIS ("tenseDetails"):
-- List EVERY conjugated verb form from the Spanish sentence (whether Spanish is the source or the translation).
-- Include exact tenseName (e.g., "Pretérito Perfecto Compuesto"), verbForm, clear Romanian explanation, relevant timeMarkers, and whyInSpain nuance when applicable.
+- List EVERY conjugated verb form from the Spanish sentence (source or translation).
+- Include exact tenseName, verbForm, concise Romanian explanation, relevant timeMarkers, and whyInSpain nuance when applicable.
 
-Return ONLY valid JSON matching this exact schema (no markdown fences, no commentary):
-{
-  "sourceText": ${JSON.stringify(cleanInput)},
-  "translatedText": "Traducerea 100% corectă",
-  "sourceLanguage": "es" or "ro",
-  "targetLanguage": "es" or "ro",
-  "alignmentPairs": [
-    {
-      "id": 1,
-      "sourceToken": "cuvânt sursă",
-      "targetToken": "corespondent exact în traducere",
-      "color": "#2563eb",
-      "role": "Rol gramatical exact în română",
-      "lemma": "Forma de dicționar",
-      "explanation": "Explicație gramaticală clară și precisă în română"
-    }
-  ],
-  "tensesDetected": ["Nume timp verbal"],
-  "tenseDetails": [
-    {
-      "tenseName": "Nume complet al timpului în spaniolă",
-      "verbForm": "Forma verbală exactă din frază",
-      "explanation": "Ce exprimă în acest context (în română)",
-      "timeMarkers": ["marker spaniol (traducere ro)"],
-      "whyInSpain": "Regulă sau nuanță specifică spaniolei din Spania"
-    }
-  ],
-  "castellanoAdvice": "Notă utilă în română despre alegerea cuvintelor sau a structurii în Spania."
-}`;
+Return ONLY valid JSON matching the schema.`;
+
+    const dynamicTimeoutMs = Math.min(36000, 22000 + cleanInput.length * 45);
+    const qualityModelOrder = ["gemini-helium", "gemini-3.5-flash-lite"];
 
     try {
       const rawText = await callGeminiWithFallback({
@@ -883,28 +1030,120 @@ Return ONLY valid JSON matching this exact schema (no markdown fences, no commen
             role: "user",
             parts: [
               {
-                text: `Translate accurately from ${sourceLang === "ro" ? "Romanian to standard Peninsular Spanish (Castellano from Spain)" : "Spanish to Romanian"} and verify all Spanish grammar, accents, agreement, mood, and vocabulary strictly:\n\n${cleanInput}`,
+                text: `Translate accurately from ${directionInstruction}. ${
+                  isLongSentence
+                    ? "This is a LONG text: do NOT drop or scramble any word; align every clause/phrase cleanly in exact source order with accurate targetOrder values."
+                    : "Align every meaningful word/phrase cleanly with accurate targetOrder values."
+                }\n\nText:\n${cleanInput}`,
               },
             ],
           },
         ],
         systemInstruction: systemPrompt,
         responseMimeType: "application/json",
-        thinkingLevel: "minimal",
-        timeoutMs: 18000,
+        responseSchema: TRANSLATE_BREAKDOWN_SCHEMA,
+        thinkingLevel: isLongSentence ? "low" : "minimal",
+        timeoutMs: dynamicTimeoutMs,
+        modelOrder: qualityModelOrder,
       });
 
-      const data = JSON.parse(rawText);
-      if (!data || typeof data.translatedText !== "string" || !data.translatedText.trim()) {
-        throw new Error("Empty translation returned");
+      const parsed = JSON.parse(rawText);
+      return res.json(sanitizeTranslationBreakdown(parsed, cleanInput, sourceLang));
+    } catch (primaryErr: any) {
+      console.warn(
+        "[Translate Breakdown] Primary structured pass failed, retrying lightweight translation:",
+        primaryErr?.message?.slice(0, 140)
+      );
+
+      // Stage 2 safety net: fast accurate translation + clean clause/sentence alignment so user gets a real answer instead of 503
+      try {
+        const simpleSchema = {
+          type: "object",
+          properties: {
+            translatedText: { type: "string" },
+            sourceLanguage: { type: "string", enum: ["es", "ro"] },
+            targetLanguage: { type: "string", enum: ["es", "ro"] },
+            castellanoAdvice: { type: "string" },
+          },
+          required: ["translatedText", "sourceLanguage", "targetLanguage"],
+        };
+        const simpleRaw = await callGeminiWithFallback({
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: `Translate accurately from ${directionInstruction} (keep full diacritics, natural grammar, and authentic Peninsular Spanish vocabulary if target is Spanish):\n\n${cleanInput}`,
+                },
+              ],
+            },
+          ],
+          systemInstruction:
+            "You are a native Peninsular Spanish (Castellano) and Romanian translator. Return ONLY valid JSON with translatedText, sourceLanguage, targetLanguage, and optional one-sentence castellanoAdvice in Romanian.",
+          responseMimeType: "application/json",
+          responseSchema: simpleSchema,
+          thinkingLevel: "minimal",
+          timeoutMs: 16000,
+          modelOrder: ["gemini-3.5-flash-lite", "gemini-helium"],
+        });
+
+        const simpleParsed = JSON.parse(simpleRaw);
+        const translatedText =
+          typeof simpleParsed?.translatedText === "string"
+            ? simpleParsed.translatedText.trim()
+            : "";
+        if (!translatedText) throw new Error("Empty simple translation");
+
+        const srcClauses = cleanInput.split(/(?<=[.,;:!?])\s+/).filter(Boolean);
+        const tgtClauses = translatedText.split(/(?<=[.,;:!?])\s+/).filter(Boolean);
+        const fallbackPairs =
+          srcClauses.length > 0 && srcClauses.length === tgtClauses.length
+            ? srcClauses.map((s: string, idx: number) => ({
+                id: idx + 1,
+                sourceToken: s.trim(),
+                targetToken: tgtClauses[idx].trim(),
+                targetOrder: idx + 1,
+                color: TRANSLATE_PALETTE[idx % TRANSLATE_PALETTE.length],
+                role: srcClauses.length === 1 ? "Propoziție completă" : `Segment ${idx + 1}`,
+                lemma: "",
+                explanation: "Traducere completă a segmentului corespunzător din frază.",
+              }))
+            : [
+                {
+                  id: 1,
+                  sourceToken: cleanInput,
+                  targetToken: translatedText,
+                  targetOrder: 1,
+                  color: TRANSLATE_PALETTE[0],
+                  role: "Frază completă",
+                  lemma: "",
+                  explanation: "Traducerea completă și fidelă a textului introdus.",
+                },
+              ];
+
+        return res.json({
+          sourceText: cleanInput,
+          translatedText,
+          sourceLanguage: simpleParsed.sourceLanguage === "ro" ? "ro" : "es",
+          targetLanguage: simpleParsed.targetLanguage === "ro" ? "ro" : "es",
+          alignmentPairs: fallbackPairs,
+          tensesDetected: [],
+          tenseDetails: [],
+          castellanoAdvice:
+            typeof simpleParsed?.castellanoAdvice === "string"
+              ? simpleParsed.castellanoAdvice.trim()
+              : "",
+        });
+      } catch (secondaryErr: any) {
+        console.error(
+          "[Translate Breakdown] Both passes failed:",
+          secondaryErr?.message?.slice(0, 140)
+        );
+        return res.status(503).json({
+          error:
+            "Serviciul de traducere nu a putut procesa cererea acum. Te rugăm să reîncerci în câteva secunde.",
+        });
       }
-      data.sourceText = cleanInput;
-      return res.json(data);
-    } catch (geminiError: any) {
-      console.error("[Translate Breakdown] Translation service failed:", geminiError?.message?.slice(0, 140));
-      return res.status(503).json({
-        error: "Serviciul de traducere nu a putut procesa cererea acum. Te rugăm să reîncerci în câteva secunde.",
-      });
     }
   } catch (error: any) {
     return res.status(500).json({

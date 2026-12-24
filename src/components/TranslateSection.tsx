@@ -28,6 +28,7 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [breakdown, setBreakdown] = useState<TranslationBreakdown | null>(null);
   const [activeTokenId, setActiveTokenId] = useState<number | null>(null);
+  const [hoveredTokenId, setHoveredTokenId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [isEditingSource, setIsEditingSource] = useState(true);
 
@@ -36,6 +37,7 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
     const newDir = direction === "es_to_ro" ? "ro_to_es" : "es_to_ro";
     setDirection(newDir);
     setActiveTokenId(null);
+    setHoveredTokenId(null);
     setErrorMsg(null);
 
     if (breakdown?.translatedText) {
@@ -49,6 +51,7 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
     setInputText("");
     setBreakdown(null);
     setActiveTokenId(null);
+    setHoveredTokenId(null);
     setErrorMsg(null);
     setIsEditingSource(true);
   };
@@ -60,39 +63,66 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
     setLoading(true);
     setErrorMsg(null);
     setActiveTokenId(null);
+    setHoveredTokenId(null);
 
     const sourceLang = direction === "es_to_ro" ? "es" : "ro";
     const targetLang = direction === "es_to_ro" ? "ro" : "es";
 
+    const executeRequest = async (): Promise<{ ok: boolean; status: number; data: any }> => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 48000);
+      try {
+        const response = await fetch(apiUrl("/api/translate/breakdown"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: textToRun,
+            sourceLang,
+            targetLang,
+          }),
+          signal: ctrl.signal,
+        });
+        const raw = await response.text();
+        let data: any = null;
+        try {
+          data = raw ? JSON.parse(raw) : null;
+        } catch {
+          data = null;
+        }
+        return { ok: response.ok, status: response.status, data };
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
     try {
-      const response = await fetch(apiUrl("/api/translate/breakdown"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: textToRun,
-          sourceLang,
-          targetLang,
-        }),
-      });
+      let attempt = await executeRequest();
 
-      const data = await response.json();
+      // Automatic single retry on transient server hiccups (502/503/504 or malformed empty body)
+      if (
+        (!attempt.ok && [502, 503, 504].includes(attempt.status)) ||
+        (attempt.ok && !attempt.data?.translatedText)
+      ) {
+        await new Promise((r) => setTimeout(r, 650));
+        attempt = await executeRequest();
+      }
 
-      if (!response.ok || data?.error) {
+      if (!attempt.ok || !attempt.data?.translatedText || attempt.data?.error) {
         setErrorMsg(
-          data?.error ||
+          attempt.data?.error ||
             "Nu am putut realiza traducerea acum. Te rugăm să încerci din nou."
         );
         playChime("error");
         return;
       }
 
-      setBreakdown(data as TranslationBreakdown);
+      setBreakdown(attempt.data as TranslationBreakdown);
       setIsEditingSource(false);
       playChime("pop");
       onTranslateSuccess?.();
     } catch (error) {
       console.error("Error translating breakdown:", error);
-      setErrorMsg("Eroare de conexiune. Verifică rețeaua și încearcă din nou.");
+      setErrorMsg("Eroare de conexiune sau timp expirat. Reîncearcă în câteva secunde.");
       playChime("error");
     } finally {
       setLoading(false);
@@ -105,9 +135,15 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const highlightedTokenId = hoveredTokenId ?? activeTokenId;
+
   const activeToken: AlignmentPair | undefined = breakdown?.alignmentPairs?.find(
     (p) => p.id === activeTokenId
   );
+
+  const targetSortedPairs: AlignmentPair[] = breakdown?.alignmentPairs
+    ? [...breakdown.alignmentPairs].sort((a, b) => (a.targetOrder ?? a.id) - (b.targetOrder ?? b.id))
+    : [];
 
   const spanishText = breakdown
     ? direction === "es_to_ro"
@@ -191,18 +227,20 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
                 {breakdown.alignmentPairs?.length > 0 && (
                   <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-start content-start gap-1.5">
                     {breakdown.alignmentPairs.map((pair) => {
-                      const isSelected = activeTokenId === pair.id;
+                      const isHighlighted = highlightedTokenId === pair.id;
                       return (
                         <button
                           key={`src-${pair.id}`}
                           type="button"
                           onClick={() => setActiveTokenId(pair.id)}
+                          onMouseEnter={() => setHoveredTokenId(pair.id)}
+                          onMouseLeave={() => setHoveredTokenId(null)}
                           style={{
-                            backgroundColor: isSelected ? pair.color : `${pair.color}14`,
-                            borderColor: isSelected ? pair.color : `${pair.color}40`,
-                            color: isSelected ? "#FFFFFF" : "#0F172A",
+                            backgroundColor: isHighlighted ? pair.color : `${pair.color}14`,
+                            borderColor: isHighlighted ? pair.color : `${pair.color}40`,
+                            color: isHighlighted ? "#FFFFFF" : "#0F172A",
                           }}
-                          className="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-transform hover:scale-[1.02]"
+                          className="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-all hover:scale-[1.02]"
                         >
                           {pair.sourceToken}
                         </button>
@@ -306,22 +344,24 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
                   {breakdown.translatedText}
                 </p>
 
-                {/* Interactive aligned words — aligned horizontally with source chips */}
-                {breakdown.alignmentPairs?.length > 0 && (
+                {/* Interactive aligned words — sorted in natural target sentence order */}
+                {targetSortedPairs.length > 0 && (
                   <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-start content-start gap-1.5">
-                    {breakdown.alignmentPairs.map((pair) => {
-                      const isSelected = activeTokenId === pair.id;
+                    {targetSortedPairs.map((pair) => {
+                      const isHighlighted = highlightedTokenId === pair.id;
                       return (
                         <button
                           key={`tgt-${pair.id}`}
                           type="button"
                           onClick={() => setActiveTokenId(pair.id)}
+                          onMouseEnter={() => setHoveredTokenId(pair.id)}
+                          onMouseLeave={() => setHoveredTokenId(null)}
                           style={{
-                            backgroundColor: isSelected ? pair.color : `${pair.color}14`,
-                            borderColor: isSelected ? pair.color : `${pair.color}40`,
-                            color: isSelected ? "#FFFFFF" : "#0F172A",
+                            backgroundColor: isHighlighted ? pair.color : `${pair.color}14`,
+                            borderColor: isHighlighted ? pair.color : `${pair.color}40`,
+                            color: isHighlighted ? "#FFFFFF" : "#0F172A",
                           }}
-                          className="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-transform hover:scale-[1.02]"
+                          className="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-all hover:scale-[1.02]"
                         >
                           {pair.targetToken}
                         </button>
