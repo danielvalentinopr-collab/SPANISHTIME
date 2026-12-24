@@ -10,7 +10,7 @@ export const Logo: React.FC<LogoProps> = ({ compact = false, className = "" }) =
     <div
       className={`inline-flex items-center gap-2 select-none whitespace-nowrap shrink-0 ${className}`}
     >
-      {/* Minimalist borderless clock icon matching the exact blue color of "TIME" */}
+      {/* Minimalist Swiss-style clock icon matching the exact blue color of "TIME" */}
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -23,52 +23,15 @@ export const Logo: React.FC<LogoProps> = ({ compact = false, className = "" }) =
           cy="12"
           r="9.25"
           stroke="currentColor"
-          strokeWidth="1.9"
+          strokeWidth="1.55"
         />
-        <line
-          x1="12"
-          y1="4.7"
-          x2="12"
-          y2="6.1"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <line
-          x1="19.3"
-          y1="12"
-          x2="17.9"
-          y2="12"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <line
-          x1="12"
-          y1="19.3"
-          x2="12"
-          y2="17.9"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <line
-          x1="4.7"
-          y1="12"
-          x2="6.1"
-          y2="12"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <path
-          d="M12 7.8V12L15.2 14.1"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+        <line x1="12" y1="3.2" x2="12" y2="4.45" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+        <line x1="20.8" y1="12" x2="19.55" y2="12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+        <line x1="12" y1="20.8" x2="12" y2="19.55" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+        <line x1="3.2" y1="12" x2="4.45" y2="12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+        <line x1="12" y1="12" x2="12" y2="7.35" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        <line x1="12" y1="12" x2="15.35" y2="14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="12" cy="12" r="1.05" fill="currentColor" />
       </svg>
 
       {!compact && (

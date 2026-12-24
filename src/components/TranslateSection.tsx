@@ -148,48 +148,48 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
         </div>
       </div>
 
-      {/* Two-Column Translator */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+      {/* Two-Column Translator — strict horizontal symmetry on iPad / PC */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
         {/* Source */}
-        <div className="bg-white border border-slate-200/85 rounded-3xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col justify-between space-y-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span className="text-xs font-semibold text-slate-500">
-                {direction === "es_to_ro" ? "Spaniolă" : "Română"}
-              </span>
+        <div className="bg-white border border-slate-200/85 rounded-3xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col h-full">
+          <div className="flex items-center justify-between h-10 pb-3 border-b border-slate-100 shrink-0">
+            <span className="text-xs font-semibold text-slate-500">
+              {direction === "es_to_ro" ? "Spaniolă" : "Română"}
+            </span>
 
-              <div className="flex items-center gap-3">
-                {breakdown && !isEditingSource && (
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingSource(true)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Editează</span>
-                  </button>
-                )}
-                {(inputText || breakdown) && (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-slate-700"
-                    title="Șterge textul"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    <span>Șterge</span>
-                  </button>
-                )}
-              </div>
+            <div className="flex items-center gap-2">
+              {breakdown && !isEditingSource && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditingSource(true)}
+                  className="inline-flex items-center gap-1 h-7 px-2 rounded-full text-xs font-medium text-blue-600 hover:bg-blue-50 transition-colors"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Editează</span>
+                </button>
+              )}
+              {(inputText || breakdown) && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="inline-flex items-center gap-1 h-7 px-2 rounded-full text-xs font-medium text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                  title="Șterge textul"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Șterge</span>
+                </button>
+              )}
             </div>
+          </div>
 
+          <div className="pt-4 flex-1 flex flex-col">
             {breakdown && !isEditingSource ? (
-              <div className="space-y-4">
-                <p className="text-base font-medium text-slate-900 leading-relaxed">
+              <div className="flex-1 flex flex-col gap-4">
+                <p className="text-base sm:text-[17px] font-medium text-slate-900 leading-relaxed flex-1">
                   {breakdown.sourceText}
                 </p>
                 {breakdown.alignmentPairs?.length > 0 && (
-                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-start content-start gap-1.5">
+                  <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-start content-start gap-1.5">
                     {breakdown.alignmentPairs.map((pair) => {
                       const isSelected = activeTokenId === pair.id;
                       return (
@@ -227,12 +227,12 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
                     : "Scrie sau lipește un text în română..."
                 }
                 rows={5}
-                className="w-full bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none resize-none leading-relaxed"
+                className="w-full min-h-[140px] flex-1 bg-transparent text-base sm:text-[17px] text-slate-900 placeholder:text-slate-400 focus:outline-none resize-none leading-relaxed"
               />
             )}
           </div>
 
-          <div className="pt-2 flex items-center justify-between gap-3">
+          <div className="pt-4 mt-2 flex items-center justify-between gap-3 min-h-[56px] shrink-0">
             <button
               type="button"
               onClick={handleTranslate}
@@ -253,8 +253,8 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
         </div>
 
         {/* Target */}
-        <div className="bg-white border border-slate-200/85 rounded-3xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="bg-white border border-slate-200/85 rounded-3xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col h-full">
+          <div className="flex items-center justify-between h-10 pb-3 border-b border-slate-100 shrink-0">
             <span className="text-xs font-semibold text-blue-600">
               {direction === "es_to_ro" ? "Română" : "Spaniolă (Castellano)"}
             </span>
@@ -264,7 +264,7 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => speakCastellano(spanishText)}
-                  className="p-1.5 rounded-full hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors"
+                  className="w-7 h-7 rounded-full hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors flex items-center justify-center"
                   title="Ascultă pronunția în spaniolă"
                 >
                   <Volume2 className="w-4 h-4" />
@@ -272,7 +272,7 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopy(breakdown.translatedText)}
-                  className="p-1.5 rounded-full hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors"
+                  className="w-7 h-7 rounded-full hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors flex items-center justify-center"
                   title="Copiază traducerea"
                 >
                   {copied ? (
@@ -285,33 +285,30 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
             )}
           </div>
 
-          {errorMsg ? (
-            <div className="min-h-[140px] flex flex-col items-start justify-center gap-2 text-rose-700 bg-rose-50/70 border border-rose-200 rounded-2xl p-4 text-sm">
-              <div className="flex items-center gap-2 font-semibold">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>Traducerea nu a reușit</span>
+          <div className="pt-4 flex-1 flex flex-col">
+            {errorMsg ? (
+              <div className="min-h-[140px] flex-1 flex flex-col items-start justify-center gap-2 text-rose-700 bg-rose-50/70 border border-rose-200 rounded-2xl p-4 text-sm">
+                <div className="flex items-center gap-2 font-semibold">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>Traducerea nu a reușit</span>
+                </div>
+                <p className="text-xs text-rose-600 leading-relaxed">{errorMsg}</p>
               </div>
-              <p className="text-xs text-rose-600 leading-relaxed">{errorMsg}</p>
-            </div>
-          ) : loading ? (
-            <div className="min-h-[140px] flex items-center gap-2 text-sm text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-              <span>Se verifică gramatica și traducerile...</span>
-            </div>
-          ) : breakdown ? (
-            <div className="space-y-4">
-              {/* Full crystal-clear translated text */}
-              <p className="text-base sm:text-[17px] font-semibold text-slate-900 leading-relaxed">
-                {breakdown.translatedText}
-              </p>
+            ) : loading ? (
+              <div className="min-h-[140px] flex-1 flex items-center gap-2 text-sm text-slate-500">
+                <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                <span>Se verifică gramatica și traducerile...</span>
+              </div>
+            ) : breakdown ? (
+              <div className="flex-1 flex flex-col gap-4">
+                {/* Full crystal-clear translated text — aligned with source text */}
+                <p className="text-base sm:text-[17px] font-semibold text-slate-900 leading-relaxed flex-1">
+                  {breakdown.translatedText}
+                </p>
 
-              {/* Interactive aligned words */}
-              {breakdown.alignmentPairs?.length > 0 && (
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <div className="text-[11px] text-slate-400">
-                    Apasă pe un cuvânt pentru explicație:
-                  </div>
-                  <div className="flex flex-wrap items-start content-start gap-1.5">
+                {/* Interactive aligned words — aligned horizontally with source chips */}
+                {breakdown.alignmentPairs?.length > 0 && (
+                  <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-start content-start gap-1.5">
                     {breakdown.alignmentPairs.map((pair) => {
                       const isSelected = activeTokenId === pair.id;
                       return (
@@ -331,14 +328,22 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
                       );
                     })}
                   </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="min-h-[140px] text-sm text-slate-400 flex items-center">
-              Traducerea corectă și analiza pe cuvinte vor apărea aici.
-            </div>
-          )}
+                )}
+              </div>
+            ) : (
+              <div className="min-h-[140px] flex-1 text-base sm:text-[17px] text-slate-400 leading-relaxed">
+                Traducerea corectă și analiza pe cuvinte vor apărea aici.
+              </div>
+            )}
+          </div>
+
+          <div className="pt-4 mt-2 flex items-center justify-end min-h-[56px] shrink-0">
+            {breakdown?.alignmentPairs?.length ? (
+              <span className="text-[11px] text-slate-400">
+                Apasă pe un cuvânt pentru explicație
+              </span>
+            ) : null}
+          </div>
         </div>
       </div>
 
