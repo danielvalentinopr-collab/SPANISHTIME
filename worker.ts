@@ -37,12 +37,20 @@ async function handleApi(request:Request, env:Env) {
   if(request.method!=="POST") return json({error:"Method not allowed"},405);
   const b=await bodyOf(request);
   if(path==="/api/practice/tts") {
-    const text=String(b.text||"").replace(/[*_#`~()[\]]/g,"").replace(/\s+/g," ").trim();
-    if(!text) return json({error:"Textul pentru voce lipsește."},400);
+    const cleanText=String(b.text||"").replace(/[*_#`~()[\]]/g,"").replace(/\s+/g," ").trim();
+    if(!cleanText) return json({error:"Textul pentru voce lipsește."},400);
     try {
-      let result:any=null; let lastError:any=null; for (const model of ["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts"]) { try { const call=await interact(env,{model,input:[{type:"user_input",content:[{type:"text",text,annotations:[{type:"speech_metadata",style:b.rate==="slow"?"Warm calm male Spanish teacher speaking slowly and clearly":"Warm calm male Spanish teacher speaking natural Castellano"}]}]}],response_format:{type:"audio"},generation_config:{speech_config:[{language:"es-ES",voice:"Charon"}]}});
-      const audio=result.output_audio || (result.steps||[]).flatMap((s:any)=>s.content||[]).find((c:any)=>c.type==="audio");
-      if(!audio?.data) throw new Error("Gemini did not return audio");
+      let audio:any=null;
+      let lastError:any=null;
+      for(const model of ["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts"]) {
+        try {
+          const call=await interact(env,{model,input:[{type:"text",text:cleanText,annotations:[{type:"speech_metadata",style:b.rate==="slow"?"Warm, calm male Spanish teacher from northern Spain speaking slowly and clearly":"Warm, calm male Spanish teacher from northern Spain speaking natural Castellano"}]}],response_format:{type:"audio"},generation_config:{speech_config:[{language:"es-ES",voice:"Charon"}]}});
+          audio=call.result.output_audio || (call.result.steps||[]).flatMap((s:any)=>s.content||[]).find((x:any)=>x.type==="audio");
+          if(audio?.data) break;
+          throw new Error("Gemini did not return audio");
+        } catch(e) { lastError=e; }
+      }
+      if(!audio?.data) throw lastError||new Error("TTS unavailable");
       return json({audioBase64:audio.data,mimeType:audio.mime_type||"audio/wav"});
     } catch { return json({error:"Generarea vocii nu este disponibilă momentan.",code:"all_tts_quota_exceeded"},503); }
   }
