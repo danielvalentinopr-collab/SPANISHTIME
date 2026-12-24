@@ -38,6 +38,7 @@ const MAX_TTS_CACHE = 40;
 const MALE_VOICE_HINTS = [
   "jorge",
   "pablo",
+  "charon",
   "álvaro",
   "alvaro",
   "diego",
