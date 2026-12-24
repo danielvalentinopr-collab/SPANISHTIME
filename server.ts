@@ -276,7 +276,7 @@ function generateOsoFallback(message: string, userLevel: string = "A2") {
   const corrections: any[] = [];
   let emotion: "calm" | "teaching" | "annoyed" | "proud" | "laughing" | "thinking" = "calm";
   let reply = "";
-  let peninsularTip = "În Spania se folosește pronumele 'vosotros' pentru pluralul informal între prieteni, colegi sau familie.";
+  let peninsularTip = "În Spania «vale» înseamnă «bine / OK» și se folosește des în orice discuție relaxată.";
 
   const latamChecks = [
     { word: "carro", correct: "coche", rule: "În Spania se folosește 'coche' pentru automobil. 'Carro' desemnează doar căruțe sau cărucioare de cumpărături." },
@@ -315,43 +315,43 @@ function generateOsoFallback(message: string, userLevel: string = "A2") {
   if (containsEnglish) {
     emotion = "annoyed";
     if (userLevel === "A1") {
-      reply = "¡No, en inglés no! En español, por favor. Di: '¡Hola Oso!'. ¿Cómo te llamas?";
-      romanianTranslation = "Nu, nu în engleză! În spaniolă, te rog. Spune: '¡Hola Oso!'. Cum te cheamă?";
+      reply = "En español mejor, ¿vale? Di: '¡Hola Oso!'. ¿Cómo te llamas?";
+      romanianTranslation = "Mai bine în spaniolă, ok? Spune: '¡Hola Oso!'. Cum te cheamă?";
     } else {
-      reply = "¡Madre mía! ¿Me estás hablando en inglés? ¡Hombre, que estamos en SPANISH TIME! Vamos en castellano: salúdame o cuéntame algo sencillo.";
-      romanianTranslation = "Vai de mine! Îmi vorbești în engleză? Omule, suntem la SPANISH TIME! Hai în spaniolă: salută-mă sau povestește-mi ceva simplu.";
+      reply = "¡Eh, en inglés no! Dímelo en español, ¿vale? No pasa nada si te equivocas.";
+      romanianTranslation = "Hei, nu în engleză! Zi-mi în spaniolă, bine? Nu e nicio problemă dacă greșești.";
     }
-    peninsularTip = "Expresia '¡Madre mía!' este omniprezentă în Spania pentru a exprima uimire sau o mică exasperare prietenească.";
+    peninsularTip = "Când nu știi un cuvânt în spaniolă, poți întreba: '¿Cómo se dice ... en español?'.";
   } else if (corrections.length > 0) {
     emotion = "teaching";
     if (userLevel === "A1") {
-      reply = `¡Muy bien! En España decimos "${corrections[0].corrected}". ¿Te gusta el español?`;
-      romanianTranslation = `Foarte bine! În Spania spunem "${corrections[0].corrected}". Îți place spaniola?`;
+      reply = `Te entiendo. En España decimos "${corrections[0].corrected}". ¿Lo pruebas otra vez?`;
+      romanianTranslation = `Te înțeleg. În Spania spunem "${corrections[0].corrected}". Încerci din nou?`;
     } else {
-      reply = `¡Te he entendido perfectamente! Recuerda que en España decimos "${corrections[0].corrected}" en vez de "${corrections[0].original}". ¡Vas por buen camino! ¿Qué más me cuentas?`;
-      romanianTranslation = `Te-am înțeles perfect! Ține minte că în Spania spunem "${corrections[0].corrected}" în loc de "${corrections[0].original}". Ești pe drumul cel bun! Ce-mi mai povestești?`;
+      reply = `Se entiende genial, solo que en España suena más natural "${corrections[0].corrected}" en vez de "${corrections[0].original}". ¿Qué más me cuentas?`;
+      romanianTranslation = `Se înțelege super, doar că în Spania sună mai natural "${corrections[0].corrected}" în loc de "${corrections[0].original}". Ce-mi mai povestești?`;
     }
-    peninsularTip = "Diferențierea vocabularului peninsular te va ajuta să comunici complet natural în Madrid, Barcelona sau Sevilla.";
+    peninsularTip = corrections[0].explanation;
   } else if (lower.includes("hola") || lower.includes("buenos días") || lower.includes("buenas tardes")) {
     emotion = "proud";
     if (userLevel === "A1") {
-      reply = "¡Hola, amigo! ¿Cómo estás hoy? ¿Bien o así así?";
-      romanianTranslation = "Salut, prietene! Cum ești astăzi? Bine sau așa și așa?";
+      reply = "¡Ey, hola! ¿Cómo estás hoy?";
+      romanianTranslation = "Hei, salut! Cum ești azi?";
     } else {
-      reply = "¡Hombre, hola de nuevo! Qué alegría charlar contigo. ¿Qué tal va el día? ¿Te apetece que hablemos un rato?";
-      romanianTranslation = "Salutare din nou! Ce bucurie să vorbesc cu tine. Cum merge ziua? Ai chef să povestim puțin?";
+      reply = "¡Muy buenas! ¿Qué tal llevas el día? ¿Alguna novedad?";
+      romanianTranslation = "Salut! Cum îți merge ziua? Vreo noutate?";
     }
-    peninsularTip = "În Spania spunem '¡Hombre!' pentru a saluta călduros un prieten.";
+    peninsularTip = "În Spania '¡Muy buenas!' este un salut relaxat și cald la orice oră din zi.";
   } else {
     emotion = "calm";
     if (userLevel === "A1") {
-      reply = "¡Qué bien! Yo comprendo. ¿Te gusta España? ¿O te gusta Madrid?";
-      romanianTranslation = "Ce bine! Eu înțeleg. Îți place Spania? Sau îți place Madridul?";
+      reply = "¡Ah, qué bien! ¿Y qué haces hoy?";
+      romanianTranslation = "Ah, ce bine! Și ce faci azi?";
     } else {
-      reply = `¡Qué interesante! Me parece estupendo lo que dices. Aquí en el norte siempre apreciamos a quien practica con ganas. ¿Seguimos charlando?`;
-      romanianTranslation = "Ce interesant! Mi se pare minunat ce spui. Aici în nord apreciem mereu pe cine exersează cu drag. Continuăm conversația?";
+      reply = `¡Qué guay! Me parece súper bien. ¿Y tú qué plan tienes ahora?`;
+      romanianTranslation = "Ce mișto! Mi se pare super bine. Și tu ce plan ai acum?";
     }
-    peninsularTip = "În Spania se apreciază mult naturalețea și căldura în conversație.";
+    peninsularTip = "În vorbirea de zi cu zi din Spania auzi des '¡Qué guay!' (ce fain/mișto!).";
   }
 
   return {
@@ -609,7 +609,49 @@ app.post("/api/practice/tts", async (req, res) => {
   }
 });
 
-// 1C. PRACTICE CHAT & VOICE CALL ENDPOINT (OSO EL MAESTRO — gemini-helium, ultra-low latency)
+function userSignalsPluralGroup(message: string, chatHistory: any[]): boolean {
+  const recentTexts: string[] = [message];
+  if (Array.isArray(chatHistory)) {
+    for (const msg of chatHistory.slice(-4)) {
+      if (msg?.sender === "user" && typeof msg.text === "string") {
+        recentTexts.push(msg.text);
+      }
+    }
+  }
+  const combined = recentTexts.join(" ").toLowerCase();
+  return (
+    /\b(nosotros|nosotras|estamos|somos|venimos|vivimos|tenemos|queremos|podemos|vamos todos|mis amigos y yo|mi familia y yo|mi pareja y yo|mi novio y yo|mi novia y yo|mi hermano y yo|mi hermana y yo|con mi familia|con mis amigos|juntos|juntas|entre todos|en grupo|somos dos|somos tres|somos varios)\b/i.test(
+      combined
+    ) ||
+    /\b(suntem mai mulți|suntem mai multi|noi suntem|amândoi|amandoi|amândouă|amandoua|eu și|eu si|cu prietenii|cu familia|cu colegii|mai multe persoane)\b/i.test(
+      combined
+    ) ||
+    /\b(vosotros|vosotras)\b/i.test(message.toLowerCase())
+  );
+}
+
+function replyUsesVosotrosPlural(text: string): boolean {
+  if (!text) return false;
+  // Strip quoted examples so teaching explanations about a phrase don't false-positive unless reply itself addresses plural
+  const unquoted = text.replace(/[«"'][^»"']*[»"']/g, " ");
+  if (
+    /\b(vosotros|vosotras|vuestro|vuestra|vuestros|vuestras|estáis|sois|tenéis|vais|podéis|queréis|habéis|hacéis|decís|sabéis|venís|salís|oís|dais|veis|vivís|coméis|bebéis|habláis|estudiáis|trabajáis|gustáis|estabais|erais|teníais|queríais|podíais|fuisteis|estuvisteis|hicisteis|dijisteis|vinisteis|tuvisteis|contadme|decidme|dadme|mirad|escuchad|venid|id|pasad|sentad|sentaos)\b/i.test(
+      unquoted
+    )
+  ) {
+    return true;
+  }
+  // Standalone object pronoun "os" used to address multiple people (e.g. "¿Os gusta?", "Os cuento")
+  if (/(?:^|[\s¡¿,.;:])os(?=$|[\s!?,.;:])/i.test(unquoted)) {
+    return true;
+  }
+  // Catch general 2nd-person plural present/subjunctive/future endings (-áis / -éis / -ís), excluding common non-verb words
+  const matches = unquoted.match(/\b[a-záéíóúüñ]{3,}(?:áis|éis|ís)\b/gi) || [];
+  const ignored = new Set(["país", "parís", "anís", "maís", "luís", "tenís", "manís", "chís", "gris"]);
+  return matches.some((w) => !ignored.has(w.toLowerCase()));
+}
+
+// 1C. PRACTICE CHAT & VOICE CALL ENDPOINT (OSO EL MAESTRO — natural casual Castellano, strictly singular tú)
 app.post("/api/practice/chat", async (req, res) => {
   try {
     const { message, chatHistory = [], userLevel = "A2", scenario = "free_talk", voiceMode = false } = req.body;
@@ -623,35 +665,48 @@ app.post("/api/practice/chat", async (req, res) => {
     }
 
     const ai = getGenAI();
+    const isPluralAudience = userSignalsPluralGroup(message, chatHistory);
 
     let levelGuidance = "";
     if (userLevel === "A1") {
-      levelGuidance = "CEFR A1: elementary words only, 1-2 ultra-short sentences (3-7 words each), Present Indicative ONLY, end with one simple question.";
+      levelGuidance = "CEFR A1: everyday simple words only, 1-2 short natural sentences (4-8 words each), Present Indicative, ask one easy follow-up question.";
     } else if (userLevel === "A2") {
-      levelGuidance = "CEFR A2: everyday words, short clear sentences (5-10 words), Presente / ir a + inf / simple past.";
+      levelGuidance = "CEFR A2: casual everyday Castellano, short natural sentences (6-12 words), Presente / ir a + inf / Pretérito Perfecto Compuesto.";
     } else if (userLevel === "B1") {
-      levelGuidance = "CEFR B1: natural Castellano, compound tenses, basic subjunctive and conditional.";
+      levelGuidance = "CEFR B1: relaxed natural Castellano, everyday expressions, compound tenses, occasional subjunctive.";
     } else if (userLevel === "B2") {
-      levelGuidance = "CEFR B2: fluent Peninsular Spanish, colloquial expressions, full subjunctive.";
+      levelGuidance = "CEFR B2: fluent casual Peninsular Spanish, natural colloquial phrasing, full subjunctive.";
     } else {
-      levelGuidance = "CEFR C1/C2: advanced native Peninsular Spanish, rich idioms and nuance.";
+      levelGuidance = "CEFR C1/C2: native casual Peninsular Spanish, rich idioms and nuance.";
     }
 
     const modeRules = voiceMode
-      ? "VOICE MODE: ignore missing ¿¡, capitalization, and minor punctuation. Keep reply punchy (1-2 short spoken sentences)."
-      : "TEXT MODE: also flag missing accents (tildes, ñ) and spelling errors. Keep reply concise and natural.";
+      ? "VOICE MODE: ignore missing ¿¡, capitalization, and minor punctuation. Keep reply super natural and punchy (1-2 short spoken sentences)."
+      : "TEXT MODE: also flag missing accents (tildes, ñ) and real spelling errors. Keep reply concise, warm, and conversational.";
 
-    const systemPrompt = `You are "Oso el Maestro", a friendly brown bear from northern Spain teaching authentic Peninsular Spanish (Castellano) to ONE single Romanian learner.
-You are speaking to ONE person: ALWAYS address the student directly using singular "tú" (e.g., "¿Cómo estás?", "¿Qué te apetece?", "Tienes razón", "Has dicho...", "Me alegro de verte").
-NEVER use "vosotros", "vosotras", "vuestro/a", "os", or 2nd-person plural verbs (-áis, -éis, -ís, -ad/-ed/-id) when talking to the student! Only mention "vosotros" when explicitly talking about a group of multiple people or teaching the plural grammar rule itself.
-Use authentic Spain vocabulary (coche, ordenador, móvil, patata, zumo, piso).
+    const audienceRule = isPluralAudience
+      ? "The learner explicitly indicated they are a GROUP (more than one person), so addressing them in plural informal Peninsular Spanish is natural here."
+      : `CRITICAL AUDIENCE RULE: You are having a 1-on-1 chat with ONE SINGLE PERSON.
+Address ONLY that one person using SINGULAR "tú" forms everywhere: tú, te, ti, tu, tus, contigo, estás, eres, tienes, quieres, puedes, haces, vas, has, ves, sabes, dices, dime, cuéntame, tranquilo/a.
+Use ZERO plural-address forms when talking to the learner (never address them as a group, never say "os", never use plural "-áis/-éis/-ís" endings, never give unsolicited tips about plural pronouns).`;
+
+    const systemPrompt = `You are Oso, a chill, friendly guy (a brown bear) from northern Spain having a relaxed, normal everyday conversation in Peninsular Spanish (Castellano) with a Romanian friend who is practicing Spanish.
+
+CONVERSATION VIBE:
+- Sound like a REAL FRIEND chatting casually — warm, natural, slightly playful, spontaneous, and concise.
+- React genuinely to what the learner actually said (e.g., "¡Anda, qué bien!", "Buff, ya me imagino", "¿En serio?", "¡Qué guay!", "Pues yo igual", "Ya ves", "Oye, ¿y luego qué?").
+- DO NOT sound like a stiff textbook teacher or give robotic praise like "¡Excelente! ¡Vas por buen camino!" or "¡Aquí en el norte apreciamos a quien practica!".
+- Keep the conversation flowing naturally like a real chat or phone call.
+- Use authentic everyday Spain vocabulary naturally (coche, móvil, ordenador, patata, zumo, piso, vale, qué guay, me mola, apetece).
+
+${audienceRule}
 NO emojis in any field.
-Languages: "reply" and "audioText" in Castellano. "romanianTranslation" MUST faithfully translate Oso's "reply" into natural Romanian (with ă, â, î, ș, ț). "explanation", "peninsularTip", and "encouragement" in concise natural Romanian (with ă, â, î, ș, ț).
+Languages: "reply" and "audioText" in natural Castellano. "romanianTranslation" faithfully translates Oso's "reply" into natural casual Romanian (with ă, â, î, ș, ț). "explanation", "peninsularTip", and "encouragement" in short, friendly natural Romanian (with ă, â, î, ș, ț).
 ${levelGuidance}
 ${modeRules}
-Catch ALL real mistakes: conjugation, ser/estar, por/para, gender/number, prepositions, articles, word order, Latin American terms, or Romanian/English words.
-Keep each "explanation" to ONE crisp sentence in Romanian. If spotless, return "corrections": [].
-"cefrFeedback.score" MUST be an integer from 0 to 100 (NOT 0 to 10): 95-100 spotless, 80-94 1 minor error, 60-79 2-3 errors, 40-59 multiple errors.
+Catch real mistakes gently in "corrections": conjugation, ser/estar, por/para, gender/number, prepositions, articles, word order, Latin American words, or Romanian/English words. Keep each "explanation" to ONE crisp Romanian sentence. If spotless, return "corrections": [].
+For "peninsularTip", write ONE tiny casual tip in ROMANIAN (with ă, â, î, ș, ț — NEVER write the tip sentence in Spanish, only quote the Spanish word/phrase) relevant to THIS message — NEVER repeat generic textbook grammar rules.
+"cefrFeedback.score" MUST be an integer from 0 to 100 (95-100 spotless, 80-94 1 minor error, 60-79 2-3 errors, 40-59 multiple errors).
 Scenario: ${scenario}`;
 
     const historyLimit = voiceMode ? 4 : 6;
@@ -659,13 +714,13 @@ Scenario: ${scenario}`;
     if (Array.isArray(chatHistory)) {
       for (const msg of chatHistory.slice(-historyLimit)) {
         if (!msg || typeof msg.text !== "string" || !msg.text.trim()) continue;
-        historyLines.push(`${msg.sender === "user" ? "Student" : "Oso"}: ${msg.text.trim()}`);
+        historyLines.push(`${msg.sender === "user" ? "Friend" : "Oso"}: ${msg.text.trim()}`);
       }
     }
 
     const promptInput = historyLines.length > 0
-      ? `History:\n${historyLines.join("\n")}\n\nStudent: ${message.trim()}`
-      : `Student: ${message.trim()}`;
+      ? `History:\n${historyLines.join("\n")}\n\nFriend: ${message.trim()}`
+      : `Friend: ${message.trim()}`;
 
     const now = Date.now();
     const activeChatModels = CHAT_MODELS.filter((m) => now >= (chatModelCooldowns.get(m) || 0));
@@ -696,6 +751,53 @@ Scenario: ${scenario}`;
         if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
           throw new Error("Empty reply from Oso model");
         }
+
+        // Deterministic safety guard: if user is talking as ONE person and model slipped into plural address, rewrite immediately to singular tú
+        if (!isPluralAudience && replyUsesVosotrosPlural(data.reply)) {
+          try {
+            const fixSchema = {
+              type: "object",
+              properties: {
+                reply: { type: "string" },
+                audioText: { type: "string" },
+                romanianTranslation: { type: "string" },
+              },
+              required: ["reply", "audioText", "romanianTranslation"],
+            };
+            const fixInteraction = await ai.interactions.create(
+              {
+                model: "gemini-helium",
+                input: `Original reply (accidentally used plural 2nd person): "${data.reply}"\nUser message: "${message.trim()}"\n\nRewrite the reply so it keeps the exact same casual friendly meaning, level (${userLevel}), and Peninsular Spanish style, but speaks STRICTLY to ONE SINGLE PERSON using singular "tú" (tú, te, ti, tu, estás, tienes, quieres, puedes, dime, cuéntame). Never use plural 2nd person.`,
+                system_instruction: "Return ONLY valid JSON with reply (Castellano, singular tú), audioText (clean Spanish without symbols), and romanianTranslation (casual natural Romanian matching the rewritten reply).",
+                generation_config: { thinking_level: "minimal" },
+                response_format: { type: "text", mime_type: "application/json", schema: fixSchema },
+                store: false,
+              },
+              { maxRetries: 0, timeout: 10000 }
+            );
+            const fixed = JSON.parse(cleanJsonOutput(fixInteraction.output_text || "{}"));
+            if (fixed?.reply && !replyUsesVosotrosPlural(fixed.reply)) {
+              data.reply = fixed.reply.trim();
+              data.audioText = (fixed.audioText || fixed.reply).trim();
+              if (typeof fixed.romanianTranslation === "string" && fixed.romanianTranslation.trim()) {
+                data.romanianTranslation = fixed.romanianTranslation.trim();
+              }
+            }
+          } catch (fixErr: any) {
+            console.warn("[Oso Chat] Plural-to-singular rewrite failed:", String(fixErr?.message || fixErr).slice(0, 100));
+          }
+        }
+
+        // Scrub unsolicited "vosotros" mentions from tip in 1-on-1 chats unless user asked about it
+        if (
+          !isPluralAudience &&
+          typeof data.peninsularTip === "string" &&
+          /\b(vosotros|vosotras)\b/i.test(data.peninsularTip) &&
+          !/\b(vosotros|vosotras)\b/i.test(message)
+        ) {
+          data.peninsularTip = "În Spania «vale» și «bueno» sunt cuvinte naturale de legătură într-o discuție relaxată.";
+        }
+
         // Normalize stray 0-10 scores to 0-100 scale defensively
         if (data.cefrFeedback && typeof data.cefrFeedback.score === "number") {
           const s = data.cefrFeedback.score;
@@ -849,6 +951,7 @@ const TRANSLATE_BREAKDOWN_SCHEMA = {
           role: { type: "string" },
           lemma: { type: "string" },
           explanation: { type: "string" },
+          contextNote: { type: "string" },
         },
         required: ["id", "sourceToken", "targetToken", "targetOrder", "color", "role", "explanation"],
       },
@@ -887,6 +990,82 @@ const TRANSLATE_BREAKDOWN_SCHEMA = {
   ],
 };
 
+function tokenizeNormalizedWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function computeTokenCoverage(originalText: string, tokens: string[]): number {
+  const expected = tokenizeNormalizedWords(originalText);
+  if (expected.length === 0) return 1;
+  const counts = new Map<string, number>();
+  for (const w of tokenizeNormalizedWords(tokens.join(" "))) {
+    counts.set(w, (counts.get(w) || 0) + 1);
+  }
+  let matched = 0;
+  for (const w of expected) {
+    const c = counts.get(w) || 0;
+    if (c > 0) {
+      matched += 1;
+      counts.set(w, c - 1);
+    }
+  }
+  return matched / expected.length;
+}
+
+function isPunctuationOnly(str: string): boolean {
+  return /^[.,;:!?¿¡"'«»()\-—–]+$/.test(str.trim());
+}
+
+function enforceDistinctAdjacentColors(pairs: any[]): any[] {
+  if (pairs.length === 0) return pairs;
+  // Build target-order adjacency map so neither source neighbors NOR target neighbors share the same color
+  const targetSortedIdx = pairs
+    .map((p, idx) => ({ idx, order: p.targetOrder }))
+    .sort((a, b) => a.order - b.order)
+    .map((x) => x.idx);
+
+  const targetPosOf = new Array<number>(pairs.length);
+  targetSortedIdx.forEach((origIdx, pos) => {
+    targetPosOf[origIdx] = pos;
+  });
+
+  for (let i = 0; i < pairs.length; i++) {
+    const forbidden = new Set<string>();
+    if (i > 0) forbidden.add(pairs[i - 1].color);
+    const tPos = targetPosOf[i];
+    if (tPos > 0) {
+      const prevTgtIdx = targetSortedIdx[tPos - 1];
+      if (prevTgtIdx < i) forbidden.add(pairs[prevTgtIdx].color);
+    }
+    if (tPos < targetSortedIdx.length - 1) {
+      const nextTgtIdx = targetSortedIdx[tPos + 1];
+      if (nextTgtIdx < i) forbidden.add(pairs[nextTgtIdx].color);
+    }
+
+    const preferred = pairs[i].color && TRANSLATE_PALETTE.includes(pairs[i].color)
+      ? pairs[i].color
+      : TRANSLATE_PALETTE[i % TRANSLATE_PALETTE.length];
+
+    if (!forbidden.has(preferred)) {
+      pairs[i].color = preferred;
+    } else {
+      const alt =
+        TRANSLATE_PALETTE.find((c, cIdx) => !forbidden.has(c) && cIdx >= i % TRANSLATE_PALETTE.length) ||
+        TRANSLATE_PALETTE.find((c) => !forbidden.has(c)) ||
+        TRANSLATE_PALETTE[i % TRANSLATE_PALETTE.length];
+      pairs[i].color = alt;
+    }
+  }
+  return pairs;
+}
+
 function sanitizeTranslationBreakdown(raw: any, cleanInput: string, requestedSourceLang: string) {
   const translatedText = typeof raw?.translatedText === "string" ? raw.translatedText.trim() : "";
   if (!translatedText) {
@@ -898,14 +1077,10 @@ function sanitizeTranslationBreakdown(raw: any, cleanInput: string, requestedSou
     : requestedSourceLang === "ro"
     ? "ro"
     : "es";
-  const tgtLang = raw?.targetLanguage === "ro" || raw?.targetLanguage === "es"
-    ? raw.targetLanguage
-    : srcLang === "ro"
-    ? "es"
-    : "ro";
+  const tgtLang = srcLang === "ro" ? "es" : "ro";
 
   const rawPairs = Array.isArray(raw?.alignmentPairs) ? raw.alignmentPairs : [];
-  const alignmentPairs = rawPairs
+  let alignmentPairs: any[] = rawPairs
     .filter((p: any) => p && typeof p.sourceToken === "string" && typeof p.targetToken === "string")
     .map((p: any) => ({
       sourceToken: p.sourceToken.trim(),
@@ -919,18 +1094,36 @@ function sanitizeTranslationBreakdown(raw: any, cleanInput: string, requestedSou
       explanation: typeof p.explanation === "string" && p.explanation.trim()
         ? p.explanation.trim()
         : "Corespondență contextuală în traducere.",
+      contextNote: typeof p.contextNote === "string" ? p.contextNote.trim() : "",
     }))
-    .filter((p: any) => p.sourceToken.length > 0 && p.targetToken.length > 0)
-    .map((p: any, idx: number) => ({
-      id: idx + 1,
-      sourceToken: p.sourceToken,
-      targetToken: p.targetToken,
-      targetOrder: Number.isFinite(p.targetOrder) && p.targetOrder >= 1 ? Math.round(p.targetOrder) : idx + 1,
-      color: p.color || TRANSLATE_PALETTE[idx % TRANSLATE_PALETTE.length],
-      role: p.role,
-      lemma: p.lemma,
-      explanation: p.explanation,
-    }));
+    .filter((p: any) => p.sourceToken.length > 0 && p.targetToken.length > 0);
+
+  // Merge any orphan punctuation-only pairs into their previous neighbor
+  const merged: any[] = [];
+  for (const pair of alignmentPairs) {
+    if ((isPunctuationOnly(pair.sourceToken) || isPunctuationOnly(pair.targetToken)) && merged.length > 0) {
+      const prev = merged[merged.length - 1];
+      if (isPunctuationOnly(pair.sourceToken)) {
+        prev.sourceToken = `${prev.sourceToken}${pair.sourceToken}`;
+      }
+      if (isPunctuationOnly(pair.targetToken)) {
+        prev.targetToken = `${prev.targetToken}${pair.targetToken}`;
+      }
+      continue;
+    }
+    merged.push(pair);
+  }
+  alignmentPairs = merged.map((p: any, idx: number) => ({
+    id: idx + 1,
+    sourceToken: p.sourceToken,
+    targetToken: p.targetToken,
+    targetOrder: Number.isFinite(p.targetOrder) && p.targetOrder >= 1 ? Math.round(p.targetOrder) : idx + 1,
+    color: p.color || TRANSLATE_PALETTE[idx % TRANSLATE_PALETTE.length],
+    role: p.role,
+    lemma: p.lemma,
+    explanation: p.explanation,
+    ...(p.contextNote ? { contextNote: p.contextNote } : {}),
+  }));
 
   // Normalize targetOrder to dense unique 1..N while preserving relative order
   const orderSortable = alignmentPairs.map((p: any, idx: number) => ({ idx, order: p.targetOrder }));
@@ -938,6 +1131,9 @@ function sanitizeTranslationBreakdown(raw: any, cleanInput: string, requestedSou
   orderSortable.forEach((item: any, rank: number) => {
     alignmentPairs[item.idx].targetOrder = rank + 1;
   });
+
+  // Guarantee distinct colors between adjacent source AND adjacent target chips
+  alignmentPairs = enforceDistinctAdjacentColors(alignmentPairs);
 
   const tenseDetails = Array.isArray(raw?.tenseDetails)
     ? raw.tenseDetails
@@ -969,7 +1165,7 @@ function sanitizeTranslationBreakdown(raw: any, cleanInput: string, requestedSou
   };
 }
 
-// 2. TRANSLATE & DEEP BREAKDOWN ENDPOINT (high accuracy + long-sentence alignment + resilient fallback)
+// 2. TRANSLATE & DEEP BREAKDOWN ENDPOINT (context-aware accuracy + syntactic color grouping + resilient fallback)
 app.post("/api/translate/breakdown", async (req, res) => {
   try {
     const { text, sourceLang = "auto" } = req.body;
@@ -980,7 +1176,8 @@ app.post("/api/translate/breakdown", async (req, res) => {
 
     const cleanInput = text.trim();
     const wordCount = cleanInput.split(/\s+/).filter(Boolean).length;
-    const isLongSentence = wordCount >= 14 || cleanInput.length >= 90;
+    const isComplex = wordCount >= 18 || cleanInput.length >= 120;
+    const isLongSentence = wordCount >= 12 || cleanInput.length >= 80;
     const directionInstruction =
       sourceLang === "ro"
         ? "Romanian to standard Peninsular Spanish (Castellano from Spain)"
@@ -989,38 +1186,73 @@ app.post("/api/translate/breakdown", async (req, res) => {
         : "auto-detected source language (Romanian <-> Peninsular Spanish)";
 
     const systemPrompt = `You are a native RAE-certified linguist specializing in standard Peninsular Spanish (Castellano from Spain) and Romanian.
-Your absolute #1 priority is 100% GRAMMATICAL, LEXICAL, AND ORTHOGRAPHIC ACCURACY — including on LONG multi-clause sentences.
+Your absolute #1 priority is 100% CONTEXT-AWARE, GRAMMATICAL, LEXICAL, AND ORTHOGRAPHIC ACCURACY — including on long multi-clause sentences and input typed WITHOUT diacritics or accents.
 
-STRICT TRANSLATION RULES:
+STEP 1 — CONTEXT DISAMBIGUATION (CRITICAL):
+Before translating, analyze the FULL sentence context to pick the EXACT right meaning of every polysemous word, collocation, idiom, and false friend:
+- Input may omit diacritics (e.g., Romanian "nu stiu ce sa fac", "carte de joc", "azi dimineata" or Spanish "como estas", "el ano pasado", "no se que hacer", "esta/está", "si/sí", "solo/sólo"). Infer the intended meaning from context and restore full correct diacritics/accents/¿¡ in the output.
+- Romanian -> Spanish context traps:
+  * "carte": book -> "el libro"; playing card -> "la carta"; bank/ID card -> "la tarjeta / el DNI".
+  * "cap": body head -> "la cabeza"; end/tip -> "el extremo / la punta"; leader -> "el jefe / el cabeza".
+  * "timp": weather -> "el tiempo"; duration -> "tiempo"; period/era -> "época".
+  * "masă": table -> "la mesa"; meal -> "la comida". "bancă": bank -> "el banco"; school desk -> "el pupitre".
+  * "a lua": take/catch in Spain -> "coger" (NEVER mean vulgar sense); drink/eat/meds/decision -> "tomar"; buy -> "comprar"; remove -> "quitar".
+  * "a face": "hacer" vs collocations ("a face o plimbare" -> "dar un paseo", "a face o poză" -> "hacer/sacar una foto", "a face duș" -> "ducharse", "a face bani" -> "ganar dinero", "a face rost" -> "conseguir").
+  * "a ști": facts/how-to -> "saber"; people/places/be familiar -> "conocer".
+  * "a cere": request -> "pedir"; ask a question -> "preguntar".
+  * "a merge": go -> "ir"; work/function (machine) -> "funcionar"; walk -> "andar/caminar".
+  * "drept": right/straight -> "recto/derecho"; fair/correct -> "justo/correcto"; law -> "el derecho".
+  * "ușor": easy -> "fácil"; lightweight -> "ligero". "tare": loud -> "fuerte/alto"; hard -> "duro"; cool -> "guay".
+  * "loc": place -> "sitio/lugar"; seat -> "asiento". "cald/rece": weather -> "hace calor/frío"; feeling -> "tengo calor/frío"; object -> "está caliente/frío".
+- Spanish -> Romanian context traps:
+  * "quedar": stay/remain vs meet up ("quedar con amigos" = a se întâlni) vs fit/suit ("te queda bien" = îți vine bine) vs have left ("me queda tiempo" = mi-a mai rămas timp).
+  * "llevar": take/carry vs wear clothes vs spend time/age ("llevo dos años viviendo aquí" = locuiesc aici de doi ani).
+  * "echar": throw vs pour vs "echar de menos" (a-i fi dor) vs "echar un vistazo" (a arunca o privire) vs "echar la culpa" (a da vina) vs "echarse una siesta" (a trage un pui de somn).
+  * "sacar": take out vs pass/get a grade vs take a photo vs draw conclusions.
+  * "poner": put/place vs turn on (TV/music) vs say/be written vs "ponerse" (to put on clothes / become).
+  * "pasar": pass vs happen vs spend time vs "pasar de" (ignore/not care about).
+  * "coger": in Spain = a lua / a prinde (autobuzul, telefonul).
+  * "tocar": touch vs play an instrument vs be someone's turn ("te toca" = e rândul tău).
+  * "probar": try vs taste food vs try on clothes.
+  * "cuenta": account vs restaurant bill vs "darse cuenta" (a-și da seama). "razón": reason vs "tener razón" (a avea dreptate). "pena": pity/shame vs "valer la pena" (a merita).
+  * "listo": "ser listo" (deștept) vs "estar listo" (gata). "malo": "ser malo" (rău) vs "estar malo" (bolnav/stricat). "bueno": "ser bueno" (bun moral) vs "estar bueno" (gustos). "rico": "ser rico" (bogat) vs "estar rico" (delicios).
+  * "sueño": dream vs sleepiness ("tener sueño" = a-i fi somn). "mañana": tomorrow vs morning ("por la mañana" = dimineața). "tarde": late vs afternoon. "vale": OK/bine vs costs/is worth. "ya": deja / acum / imediat / gata.
+  * Subjunctive vs Indicative changes meaning ("cuando llama" = de câte ori sună [habit] vs "cuando llame" = când va suna [future]; "aunque llueve" = deși plouă [fact] vs "aunque llueva" = chiar dacă ar ploua [hypothetical]).
+
+STEP 2 — STRICT TRANSLATION RULES:
 1. Romanian -> Spanish (Castellano):
-   - Produce 100% correct, natural, complete Peninsular Spanish. NEVER drop or summarize any clause from long sentences.
-   - MANDATORY exact diacritics and punctuation: á, é, í, ó, ú, ü, ñ, ¿...?, ¡...!.
-   - Use "vosotros/vosotras" + exact endings (-áis, -éis, -ís, -ad/-ed/-id) for informal plural "voi". Use "tú" for singular informal "tu". Reserve "ustedes" strictly for formal "dumneavoastră".
-   - Use authentic Peninsular vocabulary: coche (not carro/auto), móvil (not celular), ordenador (not computadora), piso (not departamento), zumo (not jugo), patata (not papa), aparcar (not estacionar), conducir (not manejar), gafas (not lentes), piscina (not alberca).
-   - Exact RAE past tense rules: open time periods (hoy, esta mañana, esta semana, este mes, este año, ya, todavía no) MUST use Pretérito Perfecto Compuesto (he/has/ha/hemos/habéis/han + participio). Closed past periods (ayer, anoche, el año pasado, en 2020) use Pretérito Indefinido.
-   - Exact gender/number agreement, personal "a" before specific people, contractions "al"/"del", SER vs ESTAR, POR vs PARA, and INDICATIVO vs SUBJUNTIVO ("cuando + viitor", "ojalá", "no creo que", "espero que", "antes de que", "para que", "si + ireal").
-   - Never translate idioms literally ("îmi place" -> "me gusta/gustan", "am 20 de ani" -> "tengo 20 años", "mi-e foame" -> "tengo hambre", "este frig" -> "hace frío", "merg cu trenul" -> "voy en tren", "să mergem" -> "vamos").
+   - Produce 100% accurate, complete, idiomatic Peninsular Spanish. NEVER drop, alter, or summarize any clause.
+   - Exact diacritics/punctuation: á, é, í, ó, ú, ü, ñ, ¿...?, ¡...!.
+   - Use "vosotros/vosotras" (+ exact endings -áis, -éis, -ís, -ad/-ed/-id) ONLY for plural "voi". Use "tú" for singular "tu". Use "usted/ustedes" strictly for formal "dumneavoastră".
+   - Authentic Spain vocabulary: coche, móvil, ordenador, piso, zumo, patata, aparcar, conducir, gafas, piscina, vale, coger.
+   - RAE past tense rule: open time periods (hoy, esta mañana, esta semana, este mes, este año, ya, todavía no) -> Pretérito Perfecto Compuesto (he/has/ha/hemos/habéis/han + participio). Closed past periods (ayer, anoche, el año pasado, en 2020) -> Pretérito Indefinido.
+   - Double-check personal "a", contractions "al"/"del", gender/number agreement, SER vs ESTAR, POR vs PARA, and INDICATIVO vs SUBJUNTIVO.
 2. Spanish -> Romanian:
    - Translate EVERY clause into completely natural, accurate Romanian with full diacritics (ă, â, î, ș, ț).
-   - Handle Peninsular nuances accurately ("coger" = a lua/prinde, "piso" = apartament, "zumo" = suc, "vosotros" = voi, "vale" = bine/OK, "quedar" = a se întâlni, "echar de menos" = a-i fi dor, "apetece" = are chef/îi face plăcere).
-3. Double-check every verb conjugation, accent mark, agreement, and preposition BEFORE emitting JSON.
 
-CRITICAL WORD & PHRASE ALIGNMENT RULES ("alignmentPairs") — ESPECIALLY FOR LONG SENTENCES:
-- Emit pairs strictly in the EXACT ORDER the segments appear inside "sourceText" (array order = left-to-right source reading order).
-- COVER 100% OF "sourceText" AND 100% OF "translatedText": every word from start to end must belong to exactly one pair — NO skipped words, NO duplicated words, NO invented tokens!
-- For short words/phrases that translate tightly together, GROUP them as one clean meaningful unit (e.g., "me he levantado" <-> "m-am trezit", "tengo que ir" <-> "trebuie să merg", "el coche rojo" <-> "mașina roșie", "a pesar de" <-> "în ciuda", "lo que" <-> "ceea ce", "sin embargo" <-> "cu toate acestea"). Keep chunks concise (1-4 words max per chunk) so every clause stays crystal-clear even in a 40-word sentence!
-- Assign "id" sequentially: 1, 2, 3, ... (matching source order).
-- Assign "targetOrder" as an integer (1..N) giving the EXACT left-to-right position where "targetToken" appears in "translatedText"! Example: if Spanish says "el coche" (targetOrder 1) + "rojo" (targetOrder 2) and Romanian flips the order, set targetOrder accordingly so sorting by targetOrder reconstructs "translatedText" faithfully!
-- Keep each "explanation" to ONE crisp, accurate Romanian sentence (mention exact tense, mood, person, gender, number, or Spain nuance).
-- Use "color" ONLY from: ${TRANSLATE_PALETTE.join(", ")} (cycle cleanly so adjacent chunks have different colors).
+STEP 3 — PRECISE SYNTACTIC COLOR GROUPING ("alignmentPairs"):
+- Group tokens by REAL grammatical & meaning units (1-4 words per chunk), NEVER randomly chop words and NEVER merge two separate clauses!
+- ALWAYS keep together as ONE single color unit:
+  * Compound verb + auxiliary + clitic pronouns ("me he levantado" <-> "m-am trezit", "lo quiero ver" <-> "vreau să-l văd", "no puedo ir" <-> "nu pot merge", "voy a comprar" <-> "o să cumpăr", "tengo que salir" <-> "trebuie să ies").
+  * Article/contraction + noun ("al mercado" <-> "la piață", "la casa" <-> "casa", "del jefe" <-> "al șefului").
+  * Inseparable idioms, connectors & prepositional phrases ("sin embargo" <-> "cu toate acestea", "a pesar de" <-> "în ciuda", "antes de que" <-> "înainte să", "echar de menos" <-> "a-i fi dor", "por la mañana" <-> "dimineața", "darse cuenta" <-> "a-și da seama").
+- Split adjectives/modifiers separately when they reorder or add distinct meaning (e.g., "coche" + "rojo" / "mașina" + "roșie") so learners see the word-order shift clearly!
+- NEVER create punctuation-only chips — attach commas, periods, question/exclamation marks to their adjacent chunk.
+- Emit pairs STRICTLY in left-to-right order of "sourceText" with sequential "id": 1, 2, 3...
+- COVER 100% OF "sourceText" AND 100% OF "translatedText": every single word appears EXACTLY ONCE on each side — zero dropped words, zero duplicates, zero hallucinated tokens!
+- Set "targetOrder" (1..N) to the EXACT left-to-right position of "targetToken" in "translatedText" so sorting by targetOrder reconstructs "translatedText" cleanly!
+- Use "color" ONLY from: ${TRANSLATE_PALETTE.join(", ")}. Choose distinct colors for adjacent chunks.
+- "role": grammatical role written in ROMANIAN (e.g., "Verb", "Substantiv", "Expresie idiomatică", "Prepoziție", "Adjectiv", "Conjuncție", "Grup nominal").
+- "explanation": ONE crisp, helpful Romanian sentence (tense, mood, person, gender, number, or grammar reason).
+- "contextNote": ONLY when a word or expression changes meaning depending on context (polysemy, idiom, false friend, Spain nuance, or subjunctive shift), write ONE short Romanian sentence explaining WHY this exact translation fits the context here (e.g., "Aici «quedar» înseamnă «a se întâlni», nu «a rămâne»."). Otherwise set "contextNote" to "".
 
-TENSE ANALYSIS ("tenseDetails"):
+STEP 4 — TENSE ANALYSIS ("tenseDetails"):
 - List EVERY conjugated verb form from the Spanish sentence (source or translation).
-- Include exact tenseName, verbForm, concise Romanian explanation, relevant timeMarkers, and whyInSpain nuance when applicable.
+- Include exact tenseName, verbForm, concise Romanian explanation, relevant timeMarkers, and whyInSpain when applicable.
 
 Return ONLY valid JSON matching the schema.`;
 
-    const dynamicTimeoutMs = Math.min(36000, 22000 + cleanInput.length * 45);
+    const dynamicTimeoutMs = Math.min(42000, 24000 + cleanInput.length * 50);
     const qualityModelOrder = ["gemini-helium", "gemini-3.5-flash-lite"];
 
     try {
@@ -1030,10 +1262,10 @@ Return ONLY valid JSON matching the schema.`;
             role: "user",
             parts: [
               {
-                text: `Translate accurately from ${directionInstruction}. ${
+                text: `Translate accurately from ${directionInstruction}. Pay close attention to context-dependent word meanings and group color-aligned phrases syntactically.${
                   isLongSentence
-                    ? "This is a LONG text: do NOT drop or scramble any word; align every clause/phrase cleanly in exact source order with accurate targetOrder values."
-                    : "Align every meaningful word/phrase cleanly with accurate targetOrder values."
+                    ? " This is a LONG text: keep EVERY clause complete and accurate, do NOT drop or scramble any word, and assign exact targetOrder values."
+                    : ""
                 }\n\nText:\n${cleanInput}`,
               },
             ],
@@ -1042,20 +1274,88 @@ Return ONLY valid JSON matching the schema.`;
         systemInstruction: systemPrompt,
         responseMimeType: "application/json",
         responseSchema: TRANSLATE_BREAKDOWN_SCHEMA,
-        thinkingLevel: isLongSentence ? "low" : "minimal",
+        thinkingLevel: isComplex ? "medium" : "low",
         timeoutMs: dynamicTimeoutMs,
         modelOrder: qualityModelOrder,
       });
 
       const parsed = JSON.parse(rawText);
-      return res.json(sanitizeTranslationBreakdown(parsed, cleanInput, sourceLang));
+      let result = sanitizeTranslationBreakdown(parsed, cleanInput, sourceLang);
+
+      // Verify alignment coverage; if a multi-word sentence dropped/scrambled >28% of words, run one targeted repair pass on the already-correct translation
+      if (wordCount >= 4) {
+        const srcCov = computeTokenCoverage(
+          result.sourceText,
+          result.alignmentPairs.map((p: any) => p.sourceToken)
+        );
+        const tgtCov = computeTokenCoverage(
+          result.translatedText,
+          result.alignmentPairs.map((p: any) => p.targetToken)
+        );
+        if (srcCov < 0.72 || tgtCov < 0.72 || result.alignmentPairs.length === 0) {
+          console.warn(
+            `[Translate Breakdown] Low coverage (src=${srcCov.toFixed(2)}, tgt=${tgtCov.toFixed(2)}). Running precision alignment repair.`
+          );
+          try {
+            const repairSchema = {
+              type: "object",
+              properties: {
+                alignmentPairs: TRANSLATE_BREAKDOWN_SCHEMA.properties.alignmentPairs,
+              },
+              required: ["alignmentPairs"],
+            };
+            const repairRaw = await callGeminiWithFallback({
+              contents: [
+                {
+                  role: "user",
+                  parts: [
+                    {
+                      text: `Align these two EXACT sentences word-for-word / phrase-by-phrase (${result.sourceLanguage} -> ${result.targetLanguage}) with 100% coverage and zero skipped or duplicated words!\n\nSOURCE TEXT:\n${result.sourceText}\n\nTARGET TEXT:\n${result.translatedText}`,
+                    },
+                  ],
+                },
+              ],
+              systemInstruction: `You are a syntactic alignment expert. Produce clean 1-4 word constituent-level alignmentPairs covering 100% of SOURCE TEXT and 100% of TARGET TEXT in exact left-to-right source order, with exact targetOrder (1..N) matching TARGET TEXT order. Attach punctuation to adjacent chunks. Use colors from: ${TRANSLATE_PALETTE.join(", ")}. Explanations and optional contextNote MUST be crisp Romanian.`,
+              responseMimeType: "application/json",
+              responseSchema: repairSchema,
+              thinkingLevel: "low",
+              timeoutMs: 22000,
+              modelOrder: ["gemini-helium", "gemini-3.5-flash-lite"],
+            });
+            const repairParsed = JSON.parse(repairRaw);
+            const repaired = sanitizeTranslationBreakdown(
+              {
+                ...result,
+                alignmentPairs: repairParsed.alignmentPairs,
+              },
+              cleanInput,
+              sourceLang
+            );
+            const rSrcCov = computeTokenCoverage(
+              repaired.sourceText,
+              repaired.alignmentPairs.map((p: any) => p.sourceToken)
+            );
+            const rTgtCov = computeTokenCoverage(
+              repaired.translatedText,
+              repaired.alignmentPairs.map((p: any) => p.targetToken)
+            );
+            if (rSrcCov + rTgtCov > srcCov + tgtCov) {
+              result = repaired;
+            }
+          } catch (repairErr: any) {
+            console.warn("[Translate Breakdown] Alignment repair skipped:", repairErr?.message?.slice(0, 120));
+          }
+        }
+      }
+
+      return res.json(result);
     } catch (primaryErr: any) {
       console.warn(
         "[Translate Breakdown] Primary structured pass failed, retrying lightweight translation:",
         primaryErr?.message?.slice(0, 140)
       );
 
-      // Stage 2 safety net: fast accurate translation + clean clause/sentence alignment so user gets a real answer instead of 503
+      // Stage 2 safety net: accurate translation-only pass so user gets a reliable translation instead of 503
       try {
         const simpleSchema = {
           type: "object",
@@ -1073,17 +1373,17 @@ Return ONLY valid JSON matching the schema.`;
               role: "user",
               parts: [
                 {
-                  text: `Translate accurately from ${directionInstruction} (keep full diacritics, natural grammar, and authentic Peninsular Spanish vocabulary if target is Spanish):\n\n${cleanInput}`,
+                  text: `Translate accurately from ${directionInstruction}, resolving every word according to sentence context (keep full diacritics, natural grammar, and authentic Peninsular Spanish vocabulary if target is Spanish):\n\n${cleanInput}`,
                 },
               ],
             },
           ],
           systemInstruction:
-            "You are a native Peninsular Spanish (Castellano) and Romanian translator. Return ONLY valid JSON with translatedText, sourceLanguage, targetLanguage, and optional one-sentence castellanoAdvice in Romanian.",
+            "You are a native RAE-certified Peninsular Spanish (Castellano) and Romanian translator. Return ONLY valid JSON with translatedText, sourceLanguage, targetLanguage, and optional one-sentence castellanoAdvice in Romanian.",
           responseMimeType: "application/json",
           responseSchema: simpleSchema,
-          thinkingLevel: "minimal",
-          timeoutMs: 16000,
+          thinkingLevel: "low",
+          timeoutMs: 18000,
           modelOrder: ["gemini-3.5-flash-lite", "gemini-helium"],
         });
 
@@ -1121,11 +1421,12 @@ Return ONLY valid JSON matching the schema.`;
                 },
               ];
 
+        const srcLang = simpleParsed.sourceLanguage === "ro" ? "ro" : "es";
         return res.json({
           sourceText: cleanInput,
           translatedText,
-          sourceLanguage: simpleParsed.sourceLanguage === "ro" ? "ro" : "es",
-          targetLanguage: simpleParsed.targetLanguage === "ro" ? "ro" : "es",
+          sourceLanguage: srcLang,
+          targetLanguage: srcLang === "ro" ? "es" : "ro",
           alignmentPairs: fallbackPairs,
           tensesDetected: [],
           tenseDetails: [],
