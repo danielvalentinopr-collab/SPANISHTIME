@@ -44,14 +44,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {/* Row 1 mark */}
             <g transform="translate(16, 20)" opacity="0.095">
               <g fill="none" stroke="#2563EB" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9.2" strokeWidth="1.8" />
-                <line x1="12" y1="4.8" x2="12" y2="6.3" strokeWidth="1.5" />
-                <line x1="19.2" y1="12" x2="17.7" y2="12" strokeWidth="1.5" />
-                <line x1="12" y1="19.2" x2="12" y2="17.7" strokeWidth="1.5" />
-                <line x1="4.8" y1="12" x2="6.3" y2="12" strokeWidth="1.5" />
-                <path d="M12 7.7V12L15.1 14" strokeWidth="1.85" />
+                <circle cx="12" cy="12" r="9.25" strokeWidth="1.55" />
+                <line x1="12" y1="3.2" x2="12" y2="4.45" strokeWidth="1.2" />
+                <line x1="20.8" y1="12" x2="19.55" y2="12" strokeWidth="1.2" />
+                <line x1="12" y1="20.8" x2="12" y2="19.55" strokeWidth="1.2" />
+                <line x1="3.2" y1="12" x2="4.45" y2="12" strokeWidth="1.2" />
+                <line x1="12" y1="12" x2="12" y2="7.35" strokeWidth="1.3" />
+                <line x1="12" y1="12" x2="15.35" y2="14" strokeWidth="1.5" />
               </g>
-              <circle cx="12" cy="12" r="1.2" fill="#2563EB" />
+              <circle cx="12" cy="12" r="1.05" fill="#2563EB" />
               <text
                 x="30"
                 y="16.5"
@@ -68,14 +69,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {/* Row 2 staggered mark (right half) */}
             <g transform="translate(121, 78)" opacity="0.07">
               <g fill="none" stroke="#2563EB" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9.2" strokeWidth="1.8" />
-                <line x1="12" y1="4.8" x2="12" y2="6.3" strokeWidth="1.5" />
-                <line x1="19.2" y1="12" x2="17.7" y2="12" strokeWidth="1.5" />
-                <line x1="12" y1="19.2" x2="12" y2="17.7" strokeWidth="1.5" />
-                <line x1="4.8" y1="12" x2="6.3" y2="12" strokeWidth="1.5" />
-                <path d="M12 7.7V12L15.1 14" strokeWidth="1.85" />
+                <circle cx="12" cy="12" r="9.25" strokeWidth="1.55" />
+                <line x1="12" y1="3.2" x2="12" y2="4.45" strokeWidth="1.2" />
+                <line x1="20.8" y1="12" x2="19.55" y2="12" strokeWidth="1.2" />
+                <line x1="12" y1="20.8" x2="12" y2="19.55" strokeWidth="1.2" />
+                <line x1="3.2" y1="12" x2="4.45" y2="12" strokeWidth="1.2" />
+                <line x1="12" y1="12" x2="12" y2="7.35" strokeWidth="1.3" />
+                <line x1="12" y1="12" x2="15.35" y2="14" strokeWidth="1.5" />
               </g>
-              <circle cx="12" cy="12" r="1.2" fill="#2563EB" />
+              <circle cx="12" cy="12" r="1.05" fill="#2563EB" />
               <text
                 x="30"
                 y="16.5"
@@ -92,14 +94,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {/* Row 2 staggered mark (wrapped left half for seamless repeat) */}
             <g transform="translate(-89, 78)" opacity="0.07">
               <g fill="none" stroke="#2563EB" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9.2" strokeWidth="1.8" />
-                <line x1="12" y1="4.8" x2="12" y2="6.3" strokeWidth="1.5" />
-                <line x1="19.2" y1="12" x2="17.7" y2="12" strokeWidth="1.5" />
-                <line x1="12" y1="19.2" x2="12" y2="17.7" strokeWidth="1.5" />
-                <line x1="4.8" y1="12" x2="6.3" y2="12" strokeWidth="1.5" />
-                <path d="M12 7.7V12L15.1 14" strokeWidth="1.85" />
+                <circle cx="12" cy="12" r="9.25" strokeWidth="1.55" />
+                <line x1="12" y1="3.2" x2="12" y2="4.45" strokeWidth="1.2" />
+                <line x1="20.8" y1="12" x2="19.55" y2="12" strokeWidth="1.2" />
+                <line x1="12" y1="20.8" x2="12" y2="19.55" strokeWidth="1.2" />
+                <line x1="3.2" y1="12" x2="4.45" y2="12" strokeWidth="1.2" />
+                <line x1="12" y1="12" x2="12" y2="7.35" strokeWidth="1.3" />
+                <line x1="12" y1="12" x2="15.35" y2="14" strokeWidth="1.5" />
               </g>
-              <circle cx="12" cy="12" r="1.2" fill="#2563EB" />
+              <circle cx="12" cy="12" r="1.05" fill="#2563EB" />
               <text
                 x="30"
                 y="16.5"
@@ -134,16 +137,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="w-9 h-9 text-white"
+              className="w-10 h-10 text-white"
               aria-hidden="true"
             >
-              <circle cx="12" cy="12" r="9.25" stroke="currentColor" strokeWidth="1.9" />
-              <line x1="12" y1="4.7" x2="12" y2="6.2" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
-              <line x1="19.3" y1="12" x2="17.8" y2="12" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
-              <line x1="12" y1="19.3" x2="12" y2="17.8" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
-              <line x1="4.7" y1="12" x2="6.2" y2="12" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
-              <path d="M12 7.6V12L15.3 14.2" stroke="currentColor" strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+              <circle cx="12" cy="12" r="9.25" stroke="currentColor" strokeWidth="1.55" />
+              <line x1="12" y1="3.2" x2="12" y2="4.45" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              <line x1="20.8" y1="12" x2="19.55" y2="12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              <line x1="12" y1="20.8" x2="12" y2="19.55" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              <line x1="3.2" y1="12" x2="4.45" y2="12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              <line x1="12" y1="12" x2="12" y2="7.35" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+              <line x1="12" y1="12" x2="15.35" y2="14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <circle cx="12" cy="12" r="1.05" fill="currentColor" />
             </svg>
           </div>
 
