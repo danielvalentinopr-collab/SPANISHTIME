@@ -18,6 +18,7 @@ import {
   VerbTenseGuideEntry,
 } from "../data/verbTensesGuide";
 import { speakCastellano, playChime } from "../utils/speech";
+import { apiUrl } from "../utils/api";
 import {
   splitGerund,
   splitParticipleParts,
@@ -218,7 +219,7 @@ export const VerbsSection: React.FC<VerbsSectionProps> = ({
 
     setAiLoading(true);
     try {
-      const res = await fetch("/api/verbs/conjugate", {
+      const res = await fetch(apiUrl("/api/verbs/conjugate"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ verb: query }),
