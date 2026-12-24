@@ -59,7 +59,7 @@ async function handleApi(request:Request, env:Env) {
     const data=b.audioBase64.includes(",")?b.audioBase64.split(",")[1]:b.audioBase64;
     if(data.length<200) return json({transcript:""});
     try {
-      const {text}=await interact(env,{model:"gemini-3.5-transcribe",input:[{type:"user_input",content:[{type:"audio",data,mime_type:b.mimeType||"audio/webm"},{type:"text",text:`Transcribe exactly what a Romanian student says in Peninsular Spanish (Castellano), level ${b.userLevel||"A2"}. Preserve mistakes and output only the transcript.`}]}]});
+      const context=typeof b.context==="string"&&b.context.trim()?` Previous teacher question for disambiguation: "${b.context.trim().slice(0,180)}".`:""; const {text}=await interact(env,{model:"gemini-3.5-transcribe",input:[{type:"audio",data,mime_type:b.mimeType||"audio/webm"},{type:"text",text:`Transcribe exactly what a Romanian student (level ${b.userLevel||"A2"}) says in Peninsular Spanish. Preserve every mistake and do not auto-correct. Pay attention to short words, auxiliaries, pronouns and negatives.${context} Output only the plain transcript.`}]});
       return json({transcript:text.trim()});
     } catch { return json({error:"Transcrierea audio nu a putut fi procesată. Reîncearcă."},502); }
   }
