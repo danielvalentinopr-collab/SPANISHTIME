@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Loader2, Share, PlusSquare, X } from "lucide-react";
 import { usePWAInstall } from "../hooks/usePWAInstall";
+import { LogoPatternBackground } from "./LogoPatternBackground";
 
 interface AuthScreenProps {
   onGoogleSignIn: () => Promise<void>;
@@ -28,105 +29,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center px-5 py-12 relative overflow-hidden">
       {/* Subtle Repeating Blue SPANISH TIME Logo Pattern Background */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none select-none fixed inset-0 w-full h-full"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <pattern
-            id="spanish-time-logo-pattern"
-            width="210"
-            height="116"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(-12)"
-          >
-            {/* Row 1 mark */}
-            <g transform="translate(16, 20)" opacity="0.095">
-              <g fill="none" stroke="#2563EB" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9.25" strokeWidth="1.55" />
-                <line x1="12" y1="3.2" x2="12" y2="4.45" strokeWidth="1.2" />
-                <line x1="20.8" y1="12" x2="19.55" y2="12" strokeWidth="1.2" />
-                <line x1="12" y1="20.8" x2="12" y2="19.55" strokeWidth="1.2" />
-                <line x1="3.2" y1="12" x2="4.45" y2="12" strokeWidth="1.2" />
-                <line x1="12" y1="12" x2="12" y2="7.35" strokeWidth="1.3" />
-                <line x1="12" y1="12" x2="15.35" y2="14" strokeWidth="1.5" />
-              </g>
-              <circle cx="12" cy="12" r="1.05" fill="#2563EB" />
-              <text
-                x="30"
-                y="16.5"
-                fill="#2563EB"
-                fontFamily="Manrope, Plus Jakarta Sans, sans-serif"
-                fontSize="13"
-                fontWeight="800"
-                letterSpacing="0.06em"
-              >
-                SPANISH TIME
-              </text>
-            </g>
-
-            {/* Row 2 staggered mark (right half) */}
-            <g transform="translate(121, 78)" opacity="0.07">
-              <g fill="none" stroke="#2563EB" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9.25" strokeWidth="1.55" />
-                <line x1="12" y1="3.2" x2="12" y2="4.45" strokeWidth="1.2" />
-                <line x1="20.8" y1="12" x2="19.55" y2="12" strokeWidth="1.2" />
-                <line x1="12" y1="20.8" x2="12" y2="19.55" strokeWidth="1.2" />
-                <line x1="3.2" y1="12" x2="4.45" y2="12" strokeWidth="1.2" />
-                <line x1="12" y1="12" x2="12" y2="7.35" strokeWidth="1.3" />
-                <line x1="12" y1="12" x2="15.35" y2="14" strokeWidth="1.5" />
-              </g>
-              <circle cx="12" cy="12" r="1.05" fill="#2563EB" />
-              <text
-                x="30"
-                y="16.5"
-                fill="#2563EB"
-                fontFamily="Manrope, Plus Jakarta Sans, sans-serif"
-                fontSize="13"
-                fontWeight="800"
-                letterSpacing="0.06em"
-              >
-                SPANISH TIME
-              </text>
-            </g>
-
-            {/* Row 2 staggered mark (wrapped left half for seamless repeat) */}
-            <g transform="translate(-89, 78)" opacity="0.07">
-              <g fill="none" stroke="#2563EB" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9.25" strokeWidth="1.55" />
-                <line x1="12" y1="3.2" x2="12" y2="4.45" strokeWidth="1.2" />
-                <line x1="20.8" y1="12" x2="19.55" y2="12" strokeWidth="1.2" />
-                <line x1="12" y1="20.8" x2="12" y2="19.55" strokeWidth="1.2" />
-                <line x1="3.2" y1="12" x2="4.45" y2="12" strokeWidth="1.2" />
-                <line x1="12" y1="12" x2="12" y2="7.35" strokeWidth="1.3" />
-                <line x1="12" y1="12" x2="15.35" y2="14" strokeWidth="1.5" />
-              </g>
-              <circle cx="12" cy="12" r="1.05" fill="#2563EB" />
-              <text
-                x="30"
-                y="16.5"
-                fill="#2563EB"
-                fontFamily="Manrope, Plus Jakarta Sans, sans-serif"
-                fontSize="13"
-                fontWeight="800"
-                letterSpacing="0.06em"
-              >
-                SPANISH TIME
-              </text>
-            </g>
-          </pattern>
-
-          <radialGradient id="auth-center-fade" cx="50%" cy="50%" r="52%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.82" />
-            <stop offset="60%" stopColor="#F8FAFC" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#F8FAFC" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        <rect width="100%" height="100%" fill="url(#spanish-time-logo-pattern)" />
-        <rect width="100%" height="100%" fill="url(#auth-center-fade)" />
-      </svg>
+      <LogoPatternBackground intensity="auth" />
 
       {/* Main Minimalist Frameless Login */}
       <main className="relative z-10 w-full max-w-[360px] flex flex-col items-center text-center space-y-9">

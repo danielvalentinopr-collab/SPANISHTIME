@@ -248,6 +248,7 @@ export interface AlignmentPair {
   id: number;
   sourceToken: string;
   targetToken: string;
+  targetOrder?: number;
   color: string;
   role: string;
   lemma?: string;
