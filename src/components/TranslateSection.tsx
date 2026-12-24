@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { TranslationBreakdown, AlignmentPair } from "../types";
 import { speakCastellano, playChime } from "../utils/speech";
+import { apiUrl } from "../utils/api";
 
 interface TranslateSectionProps {
   onTranslateSuccess?: () => void;
@@ -64,7 +65,7 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
     const targetLang = direction === "es_to_ro" ? "ro" : "es";
 
     try {
-      const response = await fetch("/api/translate/breakdown", {
+      const response = await fetch(apiUrl("/api/translate/breakdown"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
