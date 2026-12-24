@@ -24,6 +24,7 @@ import { AnalyticsModal } from "./components/AnalyticsModal";
 import { AccountModal } from "./components/AccountModal";
 import { AuthScreen } from "./components/AuthScreen";
 import { OfflineIndicator } from "./components/OfflineIndicator";
+import { LogoPatternBackground } from "./components/LogoPatternBackground";
 import {
   auth,
   db,
@@ -492,8 +493,9 @@ export default function App() {
   // Loading state while checking persisted login session
   if (!authReady || profileLoading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
-        <div className="flex flex-col items-center gap-3">
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 relative overflow-hidden">
+        <LogoPatternBackground intensity="auth" />
+        <div className="relative z-10 flex flex-col items-center gap-3">
           <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
           <span className="text-sm font-medium text-slate-500">Se încarcă SPANISH TIME...</span>
         </div>
@@ -507,7 +509,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900 relative overflow-x-clip">
+      {/* Subtle Repeating Blue SPANISH TIME Logo Background */}
+      <LogoPatternBackground intensity="app" />
+
       {/* Navigation Header */}
       <Navbar
         activeTab={activeTab}
@@ -519,7 +524,7 @@ export default function App() {
       />
 
       {/* Main Content Areas */}
-      <main className="flex-1 pb-24 md:pb-16 pt-6 sm:pt-8">
+      <main className="relative z-10 flex-1 pb-24 md:pb-16 pt-6 sm:pt-8">
         {activeTab === "learn" && (
           <LearnSection
             progress={progress}
@@ -589,7 +594,7 @@ export default function App() {
       <OfflineIndicator />
 
       {/* Minimalist Footer */}
-      <footer className="border-t border-slate-200/70 bg-white/60 py-5 px-4 hidden md:block">
+      <footer className="relative z-10 border-t border-slate-200/70 bg-white/75 backdrop-blur-xs py-5 px-4 hidden md:block">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-slate-700">SpanishTime</span>
