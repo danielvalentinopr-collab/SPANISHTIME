@@ -1,16 +1,12 @@
 /**
- * API URL helper for both full-stack deployments (Node backend at same origin)
- * and static deployments (e.g. GitHub Pages, optionally pointing to a hosted
- * backend via VITE_API_BASE_URL).
+ * API requests are served by the same Cloudflare Worker as the frontend.
+ * Keep requests same-origin so no Railway URL or public API base is required.
  */
-
-const RAW_BASE = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
 
 let staticHostDetected = false;
 
 export function apiUrl(path: string): string {
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  return RAW_BASE ? `${RAW_BASE}${normalized}` : normalized;
+  return path.startsWith("/") ? path : `/${path}`;
 }
 
 export function isBackendLikelyUnavailable(): boolean {
