@@ -7,6 +7,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { UserProgress, CEFRLevel } from "../types";
+import { computeEffectiveStreak, isStreakCompletedToday } from "../utils/streak";
 
 interface AnalyticsModalProps {
   isOpen: boolean;
@@ -25,20 +26,11 @@ export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({
 
   const allLevels: CEFRLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
   const currentIdx = allLevels.indexOf(progress.level);
-  const todayKey = (() => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  })();
-  const yesterdayKey = (() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  })();
-  const effectiveStreak =
-    progress.lastStreakDate && (progress.lastStreakDate === todayKey || progress.lastStreakDate === yesterdayKey)
-      ? progress.streakDays
-      : 0;
-  const activeToday = progress.lastStreakDate === todayKey;
+  const effectiveStreak = computeEffectiveStreak(
+    progress.streakDays,
+    progress.lastStreakDate
+  );
+  const activeToday = isStreakCompletedToday(progress.lastStreakDate);
 
   const skills = [
     { label: "Gramatică și forma vosotros", score: progress.skillBreakdown.grammar },
