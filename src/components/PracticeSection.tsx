@@ -93,7 +93,7 @@ const LEVEL_STARTERS: Record<CEFRLevel, string[]> = {
     "¿Me recomiendas un sitio en el norte?",
   ],
   B2: [
-    "¿Qué expresiones usáis en Madrid?",
+    "¿Qué expresiones usas en Madrid?",
     "Si tuviera tiempo, iría a Asturias.",
   ],
   C1: [
@@ -111,11 +111,11 @@ const getInitialOsoMessage = (level: CEFRLevel): ChatMessage => {
     return {
       id: "intro-a1",
       sender: "oso",
-      text: "Hablamos con palabras fáciles. ¿Cómo estás?",
+      text: "Hola, hablamos despacio y fácil. ¿Cómo estás?",
       timestamp: time,
       emotion: "calm",
-      audioText: "Hablamos con palabras fáciles. ¿Cómo estás?",
-      romanianTranslation: "Vorbim cu cuvinte ușoare. Cum ești?",
+      audioText: "Hola, hablamos despacio y fácil. ¿Cómo estás?",
+      romanianTranslation: "Salut, vorbim rar și ușor. Cum ești?",
     };
   }
   if (level === "A2") {
@@ -129,14 +129,36 @@ const getInitialOsoMessage = (level: CEFRLevel): ChatMessage => {
       romanianTranslation: "Ce bine te văd. Cum e ziua ta?",
     };
   }
+  if (level === "B1") {
+    return {
+      id: "intro-b1",
+      sender: "oso",
+      text: "¡Buenas! ¿Qué te apetece contarme hoy?",
+      timestamp: time,
+      emotion: "calm",
+      audioText: "Buenas! ¿Qué te apetece contarme hoy?",
+      romanianTranslation: "Salut! Ce ai chef să-mi povestești azi?",
+    };
+  }
+  if (level === "B2") {
+    return {
+      id: "intro-b2",
+      sender: "oso",
+      text: "¡Qué tal! Cuéntame cómo te va la semana, sin prisas.",
+      timestamp: time,
+      emotion: "calm",
+      audioText: "Qué tal! Cuéntame cómo te va la semana, sin prisas.",
+      romanianTranslation: "Ce mai faci? Povestește-mi cum îți merge săptămâna, fără grabă.",
+    };
+  }
   return {
-    id: "intro-main",
+    id: `intro-${level.toLowerCase()}`,
     sender: "oso",
-    text: "¿Qué te apetece contarme hoy?",
+    text: "¡Muy buenas! Sacamos un tema interesante y charlamos como si estuviéramos tomando un café.",
     timestamp: time,
     emotion: "calm",
-    audioText: "¿Qué te apetece contarme hoy?",
-    romanianTranslation: "Ce ai chef să-mi povestești azi?",
+    audioText: "Muy buenas! Sacamos un tema interesante y charlamos como si estuviéramos tomando un café.",
+    romanianTranslation: "Salutare! Alegem un subiect interesant și povestim ca la o cafea.",
   };
 };
 
@@ -208,6 +230,8 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   messagesRef.current = messages;
   const callCaptionsRef = useRef(callCaptions);
   callCaptionsRef.current = callCaptions;
+  const levelRef = useRef<CEFRLevel>(progress.level);
+  levelRef.current = progress.level;
 
   const currentLevel = progress.level;
   const starters = LEVEL_STARTERS[currentLevel] || LEVEL_STARTERS.A1;
@@ -314,8 +338,8 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                 body: JSON.stringify({
                   message: messageText,
                   chatHistory: historySnapshot,
-                  userLevel: progress.level,
-                  scenario: `Conversație liberă (${progress.level})`,
+                  userLevel: levelRef.current,
+                  scenario: `Conversație liberă (${levelRef.current})`,
                   voiceMode: isCall,
                 }),
                 signal: chatCtrl.signal,
@@ -341,7 +365,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
         }
 
         if (!data) {
-          data = generateLocalOsoReply(messageText, progress.level);
+          data = generateLocalOsoReply(messageText, levelRef.current);
         }
 
         const newEmotion: OsoEmotion = data.emotion || "calm";

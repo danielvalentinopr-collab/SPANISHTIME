@@ -35,23 +35,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       <main className="relative z-10 w-full max-w-[360px] flex flex-col items-center text-center space-y-9">
         {/* Emblem + Wordmark */}
         <div className="flex flex-col items-center space-y-5">
-          <div className="w-16 h-16 rounded-[20px] bg-blue-600 flex items-center justify-center shadow-[0_8px_24px_-6px_rgba(37,99,235,0.45)]">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-10 h-10 text-white"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9.25" stroke="currentColor" strokeWidth="1.55" />
-              <line x1="12" y1="3.2" x2="12" y2="4.45" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-              <line x1="20.8" y1="12" x2="19.55" y2="12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-              <line x1="12" y1="20.8" x2="12" y2="19.55" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-              <line x1="3.2" y1="12" x2="4.45" y2="12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-              <line x1="12" y1="12" x2="12" y2="7.35" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-              <line x1="12" y1="12" x2="15.35" y2="14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              <circle cx="12" cy="12" r="1.05" fill="currentColor" />
-            </svg>
+          <div className="w-20 h-20 rounded-[24px] overflow-hidden shadow-[0_10px_28px_-6px_rgba(32,99,229,0.48)] ring-1 ring-black/5">
+            <img
+              src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
+              alt="SPANISH TIME"
+              className="w-full h-full object-cover block"
+            />
           </div>
 
           <div className="space-y-2.5">
