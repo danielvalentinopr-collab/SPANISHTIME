@@ -253,6 +253,7 @@ export interface AlignmentPair {
   role: string;
   lemma?: string;
   explanation: string;
+  contextNote?: string;
 }
 
 export interface TenseDetail {
