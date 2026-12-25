@@ -40,6 +40,7 @@ import {
 } from "./types";
 import {
   applyDailyActivity,
+  applyMissedDayPenalty,
   createEmptyProgress,
   StreakActionType,
 } from "./utils/streak";
@@ -104,14 +105,7 @@ function toFirestoreProgressPayload(progress: UserProgress) {
   };
 }
 
-function checkLevelProgression(currentXp: number): CEFRLevel {
-  if (currentXp >= 3500) return "C2";
-  if (currentXp >= 2000) return "C1";
-  if (currentXp >= 1200) return "B2";
-  if (currentXp >= 600) return "B1";
-  if (currentXp >= 250) return "A2";
-  return "A1";
-}
+// Manual level selection is always preserved; XP never overrides the user's chosen CEFR level.
 
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
@@ -140,16 +134,14 @@ export default function App() {
     uidRef.current = firebaseUser?.uid || null;
   }, [firebaseUser]);
 
-  const showStreakToast = useCallback((newStreak: number) => {
-    setStreakToast(
-      `Serie zilnică activă: ${newStreak} ${newStreak === 1 ? "zi" : "zile"}`
-    );
+  const showStreakToast = useCallback((message: string) => {
+    setStreakToast(message);
     if (streakToastTimerRef.current) {
       window.clearTimeout(streakToastTimerRef.current);
     }
     streakToastTimerRef.current = window.setTimeout(() => {
       setStreakToast(null);
-    }, 3400);
+    }, 3800);
   }, []);
 
   const persistProgress = useCallback(async (uid: string, next: UserProgress) => {
@@ -164,15 +156,37 @@ export default function App() {
     }
   }, []);
 
+  const checkAndApplyMissedPenalty = useCallback(
+    (base: UserProgress, uid: string | null): UserProgress => {
+      const penalty = applyMissedDayPenalty(base);
+      if (!penalty.didApply) return base;
+      if (uid) {
+        void persistProgress(uid, penalty.nextProgress).catch((err) => {
+          console.warn("Missed-day penalty sync error:", err);
+        });
+      }
+      if (penalty.streakWasReset || penalty.xpLost > 0) {
+        const dayWord = penalty.missedDays === 1 ? "zi" : "zile";
+        const xpPart = penalty.xpLost > 0 ? ` și -${penalty.xpLost} XP` : "";
+        showStreakToast(
+          `Ai lipsit ${penalty.missedDays} ${dayWord}: seria s-a resetat${xpPart}`
+        );
+      }
+      return penalty.nextProgress;
+    },
+    [persistProgress, showStreakToast]
+  );
+
   const schedulePersistProgress = useCallback(
-    (next: UserProgress) => {
+    (_next?: UserProgress) => {
       const uid = uidRef.current;
       if (!uid) return;
       if (saveTimerRef.current) {
         window.clearTimeout(saveTimerRef.current);
       }
       saveTimerRef.current = window.setTimeout(() => {
-        void persistProgress(uid, next).catch((err) => {
+        saveTimerRef.current = null;
+        void persistProgress(uid, latestProgressRef.current).catch((err) => {
           console.warn("Progress sync error:", err);
         });
       }, 900);
@@ -189,13 +203,27 @@ export default function App() {
         void persistProgress(uidRef.current, latestProgressRef.current).catch(() => {});
       }
     };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible" && uidRef.current) {
+        const checked = checkAndApplyMissedPenalty(
+          latestProgressRef.current,
+          uidRef.current
+        );
+        if (checked !== latestProgressRef.current) {
+          latestProgressRef.current = checked;
+          setProgress(checked);
+        }
+      }
+    };
     window.addEventListener("beforeunload", flush);
+    document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       window.removeEventListener("beforeunload", flush);
+      document.removeEventListener("visibilitychange", handleVisibility);
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
       if (streakToastTimerRef.current) window.clearTimeout(streakToastTimerRef.current);
     };
-  }, [persistProgress]);
+  }, [persistProgress, checkAndApplyMissedPenalty]);
 
   // Persistent Auth State Listener
   useEffect(() => {
@@ -284,7 +312,9 @@ export default function App() {
               peninsularIdioms: clampInt(Number(data.skillBreakdown?.peninsularIdioms || 0), 0, 100),
             },
           };
-          setProgress(loadedProgress);
+          const penalized = checkAndApplyMissedPenalty(loadedProgress, user.uid);
+          latestProgressRef.current = penalized;
+          setProgress(penalized);
         }
       } catch (error) {
         try {
@@ -371,13 +401,23 @@ export default function App() {
   // Unified real activity updater (reads lesson, quiz, flashcards, translate, verbs, practice)
   const mutateProgressWithActivity = useCallback(
     (_action: StreakActionType, updater: (prev: UserProgress) => UserProgress) => {
-      const base = latestProgressRef.current;
-      const withActivity = applyDailyActivity(base);
+      const penalized = applyMissedDayPenalty(latestProgressRef.current);
+      const withActivity = applyDailyActivity(penalized.nextProgress);
       const next = updater(withActivity.nextProgress);
       latestProgressRef.current = next;
       setProgress(next);
-      if (withActivity.streakIncreasedToday) {
-        showStreakToast(withActivity.newStreak);
+      if (penalized.didApply && (penalized.streakWasReset || penalized.xpLost > 0)) {
+        const dayWord = penalized.missedDays === 1 ? "zi" : "zile";
+        const xpPart = penalized.xpLost > 0 ? ` și -${penalized.xpLost} XP` : "";
+        showStreakToast(
+          `Ai lipsit ${penalized.missedDays} ${dayWord}: seria s-a resetat${xpPart}`
+        );
+      } else if (withActivity.streakIncreasedToday) {
+        showStreakToast(
+          `Serie zilnică activă: ${withActivity.newStreak} ${
+            withActivity.newStreak === 1 ? "zi" : "zile"
+          }`
+        );
       }
       schedulePersistProgress(next);
     },
@@ -402,7 +442,6 @@ export default function App() {
       return {
         ...prev,
         xp: newXp,
-        level: checkLevelProgression(newXp),
         completedLessonIds: newDone,
         skillBreakdown: {
           ...prev.skillBreakdown,
@@ -419,7 +458,6 @@ export default function App() {
       return {
         ...prev,
         xp: newXp,
-        level: checkLevelProgression(newXp),
         verbsPracticedCount: prev.verbsPracticedCount + 1,
         skillBreakdown: {
           ...prev.skillBreakdown,
@@ -439,7 +477,6 @@ export default function App() {
       return {
         ...prev,
         xp: newXp,
-        level: checkLevelProgression(newXp),
         messagesCount: prev.messagesCount + 1,
         wordsLearnedCount: prev.wordsLearnedCount + newWords,
         accuracyRate: updatedAccuracy,
@@ -458,7 +495,6 @@ export default function App() {
       return {
         ...prev,
         xp: newXp,
-        level: checkLevelProgression(newXp),
         wordsLearnedCount: prev.wordsLearnedCount + count,
         skillBreakdown: {
           ...prev.skillBreakdown,
@@ -472,17 +508,21 @@ export default function App() {
     mutateProgressWithActivity("translate", (prev) => ({
       ...prev,
       xp: prev.xp + 5,
-      level: checkLevelProgression(prev.xp + 5),
     }));
   };
 
   const handleChangeLevel = (newLevel: CEFRLevel) => {
-    const next = { ...latestProgressRef.current, level: newLevel };
+    const safeLevel = sanitizeLevel(newLevel);
+    const next = { ...latestProgressRef.current, level: safeLevel };
     latestProgressRef.current = next;
     setProgress(next);
     if (uidRef.current) {
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
       void updateDoc(doc(db, "users", uidRef.current), {
-        level: newLevel,
+        level: safeLevel,
         updatedAt: serverTimestamp(),
       }).catch((error) => {
         console.warn("Level save error:", error);

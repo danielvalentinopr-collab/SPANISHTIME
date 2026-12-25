@@ -70,7 +70,7 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
 
     const executeRequest = async (): Promise<{ ok: boolean; status: number; data: any }> => {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 48000);
+      const timer = setTimeout(() => ctrl.abort(), 55000);
       try {
         const response = await fetch(apiUrl("/api/translate/breakdown"), {
           method: "POST",
@@ -146,7 +146,11 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
     : [];
 
   const spanishText = breakdown
-    ? direction === "es_to_ro"
+    ? breakdown.sourceLanguage === "es"
+      ? breakdown.sourceText
+      : breakdown.sourceLanguage === "ro"
+      ? breakdown.translatedText
+      : direction === "es_to_ro"
       ? breakdown.sourceText
       : breakdown.translatedText
     : "";
@@ -228,19 +232,23 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
                   <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-start content-start gap-1.5">
                     {breakdown.alignmentPairs.map((pair) => {
                       const isHighlighted = highlightedTokenId === pair.id;
+                      const isDimmed = highlightedTokenId !== null && !isHighlighted;
                       return (
                         <button
                           key={`src-${pair.id}`}
                           type="button"
-                          onClick={() => setActiveTokenId(pair.id)}
+                          onClick={() => setActiveTokenId((prev) => (prev === pair.id ? null : pair.id))}
                           onMouseEnter={() => setHoveredTokenId(pair.id)}
                           onMouseLeave={() => setHoveredTokenId(null)}
                           style={{
-                            backgroundColor: isHighlighted ? pair.color : `${pair.color}14`,
-                            borderColor: isHighlighted ? pair.color : `${pair.color}40`,
+                            backgroundColor: isHighlighted ? pair.color : `${pair.color}16`,
+                            borderColor: isHighlighted ? pair.color : `${pair.color}48`,
                             color: isHighlighted ? "#FFFFFF" : "#0F172A",
+                            boxShadow: isHighlighted ? `0 0 0 2px ${pair.color}38` : undefined,
                           }}
-                          className="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-all hover:scale-[1.02]"
+                          className={`px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-all duration-150 ${
+                            isDimmed ? "opacity-45" : "opacity-100 hover:scale-[1.02]"
+                          }`}
                         >
                           {pair.sourceToken}
                         </button>
@@ -325,12 +333,20 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
 
           <div className="pt-4 flex-1 flex flex-col">
             {errorMsg ? (
-              <div className="min-h-[140px] flex-1 flex flex-col items-start justify-center gap-2 text-rose-700 bg-rose-50/70 border border-rose-200 rounded-2xl p-4 text-sm">
+              <div className="min-h-[140px] flex-1 flex flex-col items-start justify-center gap-3 text-rose-700 bg-rose-50/70 border border-rose-200 rounded-2xl p-4 text-sm">
                 <div className="flex items-center gap-2 font-semibold">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>Traducerea nu a reușit</span>
                 </div>
                 <p className="text-xs text-rose-600 leading-relaxed">{errorMsg}</p>
+                <button
+                  type="button"
+                  onClick={handleTranslate}
+                  disabled={loading || !inputText.trim()}
+                  className="px-4 py-1.5 rounded-full bg-white border border-rose-200 hover:bg-rose-50 text-xs font-semibold text-rose-700 transition-colors"
+                >
+                  Reîncearcă
+                </button>
               </div>
             ) : loading ? (
               <div className="min-h-[140px] flex-1 flex items-center gap-2 text-sm text-slate-500">
@@ -349,19 +365,23 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
                   <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-start content-start gap-1.5">
                     {targetSortedPairs.map((pair) => {
                       const isHighlighted = highlightedTokenId === pair.id;
+                      const isDimmed = highlightedTokenId !== null && !isHighlighted;
                       return (
                         <button
                           key={`tgt-${pair.id}`}
                           type="button"
-                          onClick={() => setActiveTokenId(pair.id)}
+                          onClick={() => setActiveTokenId((prev) => (prev === pair.id ? null : pair.id))}
                           onMouseEnter={() => setHoveredTokenId(pair.id)}
                           onMouseLeave={() => setHoveredTokenId(null)}
                           style={{
-                            backgroundColor: isHighlighted ? pair.color : `${pair.color}14`,
-                            borderColor: isHighlighted ? pair.color : `${pair.color}40`,
+                            backgroundColor: isHighlighted ? pair.color : `${pair.color}16`,
+                            borderColor: isHighlighted ? pair.color : `${pair.color}48`,
                             color: isHighlighted ? "#FFFFFF" : "#0F172A",
+                            boxShadow: isHighlighted ? `0 0 0 2px ${pair.color}38` : undefined,
                           }}
-                          className="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-all hover:scale-[1.02]"
+                          className={`px-2.5 py-1 rounded-xl text-xs sm:text-sm font-medium border transition-all duration-150 ${
+                            isDimmed ? "opacity-45" : "opacity-100 hover:scale-[1.02]"
+                          }`}
                         >
                           {pair.targetToken}
                         </button>
@@ -405,7 +425,7 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
                 type="button"
                 onClick={() =>
                   speakCastellano(
-                    direction === "es_to_ro"
+                    breakdown?.sourceLanguage === "es"
                       ? activeToken.sourceToken
                       : activeToken.targetToken
                   )
@@ -431,6 +451,13 @@ export const TranslateSection: React.FC<TranslateSectionProps> = ({
           <p className="text-sm text-slate-700 leading-relaxed">
             {activeToken.explanation}
           </p>
+
+          {activeToken.contextNote && (
+            <p className="text-xs sm:text-sm text-blue-900 bg-white/80 border border-blue-200/70 rounded-xl px-3.5 py-2 leading-relaxed">
+              <span className="font-semibold text-blue-700">Sens în context: </span>
+              {activeToken.contextNote}
+            </p>
+          )}
         </div>
       )}
 

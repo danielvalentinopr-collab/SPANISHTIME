@@ -58,6 +58,35 @@ const MALE_VOICE_HINTS = [
   "sergio",
   "fernando",
   "alex",
+  "eddy",
+  "reed",
+  "grandpa",
+  "rocko",
+  "daniel",
+  "arnau",
+  "alberto",
+  "emilio",
+  "gonzalo",
+  "héctor",
+  "hector",
+  "jordi",
+  "luis",
+  "mario",
+  "nicolás",
+  "nicolas",
+  "rafael",
+  "rodrigo",
+  "santiago",
+  "sebastián",
+  "sebastian",
+  "alonso",
+  "darío",
+  "dario",
+  "iván",
+  "ivan",
+  "gabriel",
+  "andrés",
+  "andres",
   "male",
   "hombre",
 ];
@@ -332,7 +361,7 @@ export function speakCastellano(
     }
   } catch {}
 
-  utterance.pitch = preferMale && chosenIsFemale ? 0.8 : preferMale ? 0.95 : 1.0;
+  utterance.pitch = preferMale && chosenIsFemale ? 0.86 : preferMale ? 0.97 : 1.0;
 
   let finished = false;
   const finish = (notifyEnd: boolean) => {
