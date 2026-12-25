@@ -1,13 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="baseTimeBlue" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#1D4ED8"/>
-      <stop offset="52%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#0EA5E9"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
     </linearGradient>
-    <radialGradient id="depthGlow" cx="0.18" cy="0.86" r="0.65">
-      <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.42"/>
-      <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0"/>
+    <radialGradient id="fluidHighlight" cx="0.86" cy="0.18" r="0.68">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.90"/>
+      <stop offset="55%" stop-color="#2563EB" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fluidDepth" cx="0.14" cy="0.90" r="0.68">
+      <stop offset="0%" stop-color="#1E40AF" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#1D4ED8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
     </radialGradient>
     <clipPath id="iconClip">
       <rect width="512" height="512" rx="112"/>
@@ -15,9 +21,10 @@
   </defs>
 
   <g clip-path="url(#iconClip)">
-    <rect width="512" height="512" fill="url(#bgGrad)"/>
-    <rect width="512" height="512" fill="url(#depthGlow)"/>
-    <polygon points="0,0 310,0 130,512 0,512" fill="#FFFFFF" fill-opacity="0.055"/>
+    <!-- Smooth fluid gradient anchored in Tailwind blue-600 (#2563EB - exact "TIME" blue) -->
+    <rect width="512" height="512" fill="url(#baseTimeBlue)"/>
+    <rect width="512" height="512" fill="url(#fluidHighlight)"/>
+    <rect width="512" height="512" fill="url(#fluidDepth)"/>
 
     <!-- Original clock icon in pure white, no border -->
     <g transform="translate(58, 58) scale(16.5)" fill="none">
