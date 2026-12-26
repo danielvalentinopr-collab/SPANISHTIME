@@ -210,7 +210,8 @@ export const VerbsSection: React.FC<VerbsSectionProps> = ({
     if (!query) return;
 
     const existing = allVerbs.find(
-      (v) => normalizeText(v.infinitive) === normalizeText(query)
+      (v) => normalizeText(v.infinitive) === normalizeText(query) ||
+        normalizeText(v.translation) === normalizeText(query)
     );
     if (existing) {
       handleSelectVerb(existing);
@@ -222,7 +223,7 @@ export const VerbsSection: React.FC<VerbsSectionProps> = ({
       const res = await fetch(apiUrl("/api/verbs/conjugate"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ verb: query }),
+        body: JSON.stringify({ verb: query, query }),
       });
       const data: VerbEntry = await res.json();
       if (data && data.infinitive) {
@@ -404,7 +405,7 @@ export const VerbsSection: React.FC<VerbsSectionProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Caută verb..."
+                placeholder="Caută în română sau spaniolă..."
                 className="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-full text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
               />
               {searchQuery && (
@@ -519,7 +520,7 @@ export const VerbsSection: React.FC<VerbsSectionProps> = ({
                       disabled={aiLoading}
                       className="px-3.5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
                     >
-                      {aiLoading ? "Se conjugă..." : `Conjugă „${searchQuery.trim()}”`}
+                      {aiLoading ? "Se caută și se conjugă..." : `Caută și conjugă „${searchQuery.trim()}”`}
                     </button>
                   )}
                 </div>
