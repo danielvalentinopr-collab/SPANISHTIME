@@ -110,15 +110,20 @@ async function handleApi(request:Request, env:Env) {
     if(path==="/api/verbs/conjugate") {
       const rawVerbQuery=String(b.query||b.verb||"").trim();
       const looksRomanian=/^a\\s/i.test(rawVerbQuery)||/[ăâîșț]/i.test(rawVerbQuery);
-      if(!looksRomanian) {
-        const requested=rawVerbQuery.toLocaleLowerCase("es");
-        const returned=String(data?.infinitive||"").trim().toLocaleLowerCase("es");
-        if(requested && returned!==requested) {
-          const retry=await interact(env,{model:"gemini-3.5-flash-lite",input:`The exact Spanish infinitive requested was "${rawVerbQuery}". Your previous answer returned "${data?.infinitive}". This is invalid. Regenerate the complete JSON using ONLY the exact requested infinitive "${rawVerbQuery}", with accurate Romanian meaning and all forms derived from it. Do not add, remove or change any letters in the infinitive.`,system_instruction:prompt,generation_config:{thinking_level:"minimal"},response_format:{type:"text",mime_type:"application/json",schema}});
-          const corrected=JSON.parse(cleanJson(retry.text));
-          if(String(corrected?.infinitive||"").trim().toLocaleLowerCase("es")!==requested) throw new Error("Gemini did not preserve the requested Spanish infinitive");
-          Object.assign(data,corrected);
-        }
+      const requested=rawVerbQuery.toLocaleLowerCase("es");
+      const returned=String(data?.infinitive||"").trim().toLocaleLowerCase("es");
+      // Romanian searches must return a Spanish infinitive, never the Romanian source phrase.
+      // Spanish searches must preserve the exact requested infinitive.
+      const invalidLemma=looksRomanian ? (!returned || /^a\\s/i.test(returned) || returned===requested || /[ăâîșț]/i.test(returned)) : (!!requested && returned!==requested);
+      if(invalidLemma) {
+        const retryInput=looksRomanian
+          ? `The learner searched in Romanian: "${rawVerbQuery}". Your previous answer incorrectly returned "${data?.infinitive}" as the infinitive. This field MUST contain the natural standard Peninsular SPANISH infinitive, not Romanian. Translate the Romanian meaning first, then conjugate only the Spanish infinitive. For example, "a spăla vase" -> "lavar los platos"; "a rugini" -> "oxidarse". Return the complete required JSON with Romanian translation and all forms derived from the Spanish infinitive.`
+          : `The exact Spanish infinitive requested was "${rawVerbQuery}". Your previous answer returned "${data?.infinitive}". This is invalid. Regenerate the complete JSON using ONLY the exact requested infinitive, with accurate Romanian meaning and all forms derived from it. Do not add, remove or change any letters in the infinitive.`;
+        const retry=await interact(env,{model:"gemini-3.5-flash-lite",input:retryInput,system_instruction:prompt,generation_config:{thinking_level:"minimal"},response_format:{type:"text",mime_type:"application/json",schema}});
+        const corrected=JSON.parse(cleanJson(retry.text));
+        const correctedLemma=String(corrected?.infinitive||"").trim().toLocaleLowerCase("es");
+        if(looksRomanian ? (!correctedLemma || /^a\\s/i.test(correctedLemma) || /[ăâîșț]/i.test(correctedLemma)) : correctedLemma!==requested) throw new Error("Gemini did not return a valid Spanish infinitive for the requested verb");
+        Object.assign(data,corrected);
       }
       repairAccidentalVerbPrefix(data,rawVerbQuery);
       const tenseKeys=["presente","preteritoPerfectoCompuesto","preteritoIndefinido","preteritoImperfecto","futuroSimple","condicionalSimple","presenteSubjuntivo","imperfectoSubjuntivo","imperativoAfirmativo"];
