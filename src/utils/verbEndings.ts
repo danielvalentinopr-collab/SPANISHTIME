@@ -170,10 +170,10 @@ function analyzeSingleWord(
 
   // FUTURE & CONDITIONAL: regular rule is ALWAYS exact `infinitive + ending`
   if (tenseKey === "futuroSimple" || tenseKey === "condicionalSimple") {
-    if (inf) {
-      const infNorm = stripAccents(inf);
+    if (lexicalInfinitive) {
+      const infNorm = stripAccents(lexicalInfinitive);
       for (const ending of candidateEndings) {
-        if (lower === inf + ending || lower === infNorm + ending) {
+        if (lower === lexicalInfinitive + ending || lower === infNorm + ending) {
           return [
             { text: word.slice(0, word.length - ending.length), isEnding: false },
             { text: word.slice(word.length - ending.length), isEnding: true },
