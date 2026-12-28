@@ -37,7 +37,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <div className="flex flex-col items-center space-y-5">
           <div className="w-20 h-20 rounded-[24px] overflow-hidden shadow-[0_10px_28px_-6px_rgba(32,99,229,0.48)] ring-1 ring-black/5">
             <img
-              src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
+              src={`${import.meta.env.BASE_URL}icon.svg`}
               alt="SPANISH TIME"
               className="w-full h-full object-cover block"
             />
@@ -144,7 +144,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </button>
             <div className="flex items-center gap-3 pr-6">
               <img
-                src={`${import.meta.env.BASE_URL}apple-touch-icon.png`}
+                src={`${import.meta.env.BASE_URL}icon.svg`}
                 alt="SPANISH TIME"
                 className="w-11 h-11 rounded-2xl shrink-0"
               />
