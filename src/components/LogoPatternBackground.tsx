@@ -15,16 +15,10 @@ export const LogoPatternBackground: React.FC<LogoPatternBackgroundProps> = ({
 
   const renderMark = () => (
     <>
-      <g fill="none" stroke="#2563EB" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="9.25" strokeWidth="1.55" />
-        <line x1="12" y1="3.2" x2="12" y2="4.45" strokeWidth="1.2" />
-        <line x1="20.8" y1="12" x2="19.55" y2="12" strokeWidth="1.2" />
-        <line x1="12" y1="20.8" x2="12" y2="19.55" strokeWidth="1.2" />
-        <line x1="3.2" y1="12" x2="4.45" y2="12" strokeWidth="1.2" />
-        <line x1="12" y1="12" x2="12" y2="7.35" strokeWidth="1.3" />
-        <line x1="12" y1="12" x2="15.35" y2="14" strokeWidth="1.5" />
-      </g>
-      <circle cx="12" cy="12" r="1.05" fill="#2563EB" />
+      <rect x="0" y="0" width="24" height="24" rx="6.6" fill="#2563EB" />
+      <circle cx="12" cy="12" r="7.2" stroke="white" strokeWidth="1.68" fill="none" />
+      <path d="M12 7.5V12L15.12 13.92" stroke="white" strokeWidth="1.68" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="12" cy="12" r="0.96" fill="white" />
       <text
         x="30"
         y="16.5"
