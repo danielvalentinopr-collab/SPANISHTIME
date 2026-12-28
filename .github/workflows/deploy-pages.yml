@@ -39,6 +39,12 @@ jobs:
       - name: Add 404 SPA fallback
         run: cp dist/index.html dist/404.html
 
+      - name: Deploy frontend and Worker to Cloudflare
+        run: npx wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
