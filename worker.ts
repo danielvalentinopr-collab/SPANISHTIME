@@ -42,7 +42,7 @@ function repairAccidentalVerbPrefix(data:any, rawQuery:string) {
   if(prefix.length<1 || prefix.length>3 || !/^[a-záéíóúüñ]+$/i.test(prefix)) return data;
   const stem=query.replace(/se$/i,"");
   if(stem.length<2) return data;
-  const pattern=new RegExp("\\b"+prefix+stem,"giu");
+  const pattern=new RegExp(prefix+stem,"giu");
   const repair=(value:any):any=>{
     if(typeof value==="string") return value.replace(pattern,match=>match.slice(prefix.length));
     if(Array.isArray(value)) return value.map(repair);
