@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   build:
+    environment: CLOUDFLARE
     runs-on: ubuntu-latest
 
     env:
