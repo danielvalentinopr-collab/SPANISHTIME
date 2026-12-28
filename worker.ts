@@ -112,7 +112,7 @@ function getVerifiedSpanishGerund(infinitive:string): string | null {
   const ending=gerund.endsWith("ando")?"ando":gerund.endsWith("iendo")?"iendo":null;
   if(!ending) return gerund+"se";
   const accent=ending==="ando"?"á":"é";
-  const accented=gerund.slice(0,-ending.length)+accent+ending.slice(1);
+  const accented=gerund.slice(0,-4)+accent+"ndo";
   return accented+"se";
 }
 
