@@ -335,7 +335,7 @@ export function splitVerbEndingParts(
     return out;
   }
 
-  const tokens = trimmed.split(/\\s+/);
+  const tokens = trimmed.split(/\s+/);
   const reflexiveInfinitive = Boolean(infinitive?.trim().toLowerCase().endsWith("se"));
   const reflexivePronouns = new Set(["me", "te", "se", "nos", "os"]);
   const isCompound = tenseKey === "preteritoPerfectoCompuesto";
