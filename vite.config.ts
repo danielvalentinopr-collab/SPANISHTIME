@@ -31,7 +31,7 @@ export default defineConfig(() => {
               type: 'image/svg+xml',
               purpose: 'any',
             },
-          ],,
+          ],
         },
         workbox: {
           navigateFallbackDenylist: [/^\/api\//],
