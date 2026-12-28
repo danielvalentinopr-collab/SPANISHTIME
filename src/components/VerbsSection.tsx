@@ -21,6 +21,7 @@ import { speakCastellano, playChime } from "../utils/speech";
 import { apiUrl } from "../utils/api";
 import {
   splitGerund,
+  splitInfinitiveParts,
   splitParticipleParts,
   splitVerbEndingParts,
   VerbEndingPart,
@@ -52,6 +53,10 @@ const EndingText: React.FC<{ parts: VerbEndingPart[]; className?: string }> = ({
         </span>
       ) : part.isIrregular ? (
         <span key={idx} className="text-rose-600 font-bold">
+          {part.text}
+        </span>
+      ) : part.isReflexive ? (
+        <span key={idx} className="text-emerald-600 font-bold">
           {part.text}
         </span>
       ) : part.isEnding ? (
@@ -537,10 +542,10 @@ export const VerbsSection: React.FC<VerbsSectionProps> = ({
               <div className="space-y-1">
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 font-display tracking-tight">
-                    <span>{selectedVerb.infinitive.slice(0, -2)}</span>
-                    <span className="text-blue-600">
-                      {selectedVerb.infinitive.slice(-2)}
-                    </span>
+                    <EndingText
+                      parts={splitInfinitiveParts(selectedVerb.infinitive)}
+                      className="font-bold"
+                    />
                   </h2>
                   <button
                     type="button"
