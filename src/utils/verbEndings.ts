@@ -3,6 +3,7 @@ export type VerbEndingPart = {
   isEnding: boolean;
   isIrregular?: boolean;
   isSeparator?: boolean;
+  isReflexive?: boolean;
 };
 
 type VerbGroup = "-ar" | "-er" | "-ir";
@@ -141,7 +142,11 @@ function analyzeSingleWord(
 
   // Determine infinitive base stem (strip -ar / -er / -ir; for "ir" baseStem is "")
   const inf = infinitive?.trim().toLowerCase();
-  const baseStem = inf && inf.length >= 2 ? inf.slice(0, -2) : undefined;
+  const lexicalInfinitive = inf?.endsWith("se") ? inf.slice(0, -2) : inf;
+  const baseStem =
+    lexicalInfinitive && lexicalInfinitive.length >= 2
+      ? lexicalInfinitive.slice(0, -2)
+      : undefined;
 
   // Lookup expected regular endings for this tense + group + person
   const tenseMap = REGULAR_ENDINGS[tenseKey]?.[group];
@@ -220,10 +225,8 @@ function analyzeSingleWord(
         if (lower.endsWith(ending) && word.length > ending.length) {
           const actualStem = word.slice(0, word.length - ending.length);
           if (isPureStemVowelChange(baseStem, actualStem, allowOToU)) {
-            return [
-              { text: actualStem, isEnding: false },
-              { text: word.slice(word.length - ending.length), isEnding: true },
-            ];
+            // A stem-changing form is irregular: keep the complete lexical verb red.
+            return [{ text: word, isEnding: false, isIrregular: true }];
           }
         }
       }
@@ -265,12 +268,13 @@ function analyzeParticiple(
   const clean = participle.trim();
   const lower = clean.toLowerCase();
   const inf = infinitive?.trim().toLowerCase();
-  const g = group || (inf?.endsWith("ar") ? "-ar" : inf?.endsWith("er") ? "-er" : "-ir");
+  const lexicalInfinitive = inf?.endsWith("se") ? inf.slice(0, -2) : inf;
+  const g = group || (lexicalInfinitive?.endsWith("ar") ? "-ar" : lexicalInfinitive?.endsWith("er") ? "-er" : "-ir");
   const expectedEnding = g === "-ar" ? "ado" : "ido";
 
-  if (inf && inf.length >= 2) {
-    const baseStem = inf.slice(0, -2);
-    if (lower === baseStem + expectedEnding) {
+  if (lexicalInfinitive && lexicalInfinitive.length >= 2) {
+    const baseStem = lexicalInfinitive.slice(0, -2);
+    if (stripAccents(lower) === stripAccents(baseStem + expectedEnding)) {
       return [
         { text: clean.slice(0, clean.length - expectedEnding.length), isEnding: false },
         { text: clean.slice(clean.length - expectedEnding.length), isEnding: true },
@@ -292,6 +296,23 @@ function analyzeParticiple(
 /**
  * Splits a single conjugated Spanish form into stem / regular-ending (blue) / irregular whole-word (red) segments.
  */
+export function splitInfinitiveParts(infinitive: string): VerbEndingPart[] {
+  const clean = infinitive.trim();
+  const reflexive = clean.toLowerCase().endsWith("se");
+  const lexical = reflexive ? clean.slice(0, -2) : clean;
+  const ending = lexical.slice(-2);
+  const stem = lexical.slice(0, -2);
+  return [
+    { text: stem, isEnding: false },
+    { text: ending, isEnding: true },
+    ...(reflexive ? [{ text: "se", isEnding: false, isReflexive: true } as VerbEndingPart] : []),
+  ];
+}
+
+/**
+ * Splits conjugated forms while keeping reflexive clitics green, regular endings
+ * blue, and irregular lexical verb forms entirely red.
+ */
 export function splitVerbEndingParts(
   form: string,
   group: VerbGroup,
@@ -304,7 +325,6 @@ export function splitVerbEndingParts(
     return [{ text: "—", isEnding: false }];
   }
 
-  // Handle alternative forms like "ha / hay" or "hablara / hablase"
   if (trimmed.includes(" / ")) {
     const segments = trimmed.split(" / ");
     const out: VerbEndingPart[] = [];
@@ -315,26 +335,37 @@ export function splitVerbEndingParts(
     return out;
   }
 
-  // Compound tense: "he hablado" -> auxiliary (blue) + participle (blue ending if regular, WHOLE RED if irregular!)
-  if (tenseKey === "preteritoPerfectoCompuesto") {
-    const words = trimmed.split(/\s+/);
-    if (words.length === 2) {
-      const [aux, participle] = words;
-      return [
-        { text: aux, isEnding: true },
-        { text: " ", isEnding: false, isSeparator: true },
-        ...analyzeParticiple(participle, infinitive, group),
-      ];
+  const tokens = trimmed.split(/\\s+/);
+  const reflexiveInfinitive = Boolean(infinitive?.trim().toLowerCase().endsWith("se"));
+  const reflexivePronouns = new Set(["me", "te", "se", "nos", "os"]);
+  const isCompound = tenseKey === "preteritoPerfectoCompuesto";
+
+  if (isCompound) {
+    const clitic = reflexiveInfinitive && tokens.length >= 3 && reflexivePronouns.has(tokens[0].toLowerCase())
+      ? tokens[0]
+      : undefined;
+    const auxiliaryIndex = clitic ? 1 : 0;
+    const participleIndex = auxiliaryIndex + 1;
+    if (tokens.length === participleIndex + 1) {
+      const out: VerbEndingPart[] = [];
+      if (clitic) {
+        out.push({ text: clitic, isEnding: false, isReflexive: true });
+        out.push({ text: " ", isEnding: false, isSeparator: true });
+      }
+      out.push({ text: tokens[auxiliaryIndex], isEnding: true });
+      out.push({ text: " ", isEnding: false, isSeparator: true });
+      out.push(...analyzeParticiple(tokens[participleIndex], infinitive, group));
+      return out;
     }
   }
 
-  // Multi-word forms (e.g. reflexive "me llamo")
-  const tokens = trimmed.split(/\s+/);
   if (tokens.length > 1) {
     const out: VerbEndingPart[] = [];
     tokens.forEach((tok, idx) => {
       if (idx > 0) out.push({ text: " ", isEnding: false, isSeparator: true });
-      if (idx === tokens.length - 1) {
+      if (reflexiveInfinitive && idx === 0 && reflexivePronouns.has(tok.toLowerCase())) {
+        out.push({ text: tok, isEnding: false, isReflexive: true });
+      } else if (idx === tokens.length - 1) {
         out.push(...analyzeSingleWord(tok, infinitive, group, tenseKey, personKey));
       } else {
         out.push({ text: tok, isEnding: false });
@@ -352,30 +383,37 @@ export function splitGerund(
   group?: VerbGroup
 ): VerbEndingPart[] {
   const clean = gerund.trim();
-  const lower = clean.toLowerCase();
+  const reflexive = clean.toLowerCase().endsWith("se");
+  const lexicalGerund = reflexive ? clean.slice(0, -2) : clean;
   const inf = infinitive?.trim().toLowerCase();
-  const g = group || (inf?.endsWith("ar") ? "-ar" : inf?.endsWith("er") ? "-er" : "-ir");
+  const lexicalInfinitive = inf?.endsWith("se") ? inf.slice(0, -2) : inf;
+  const g = group || (lexicalInfinitive?.endsWith("ar") ? "-ar" : lexicalInfinitive?.endsWith("er") ? "-er" : "-ir");
   const expectedEnding = g === "-ar" ? "ando" : "iendo";
+  let parts: VerbEndingPart[];
 
-  if (inf && inf.length >= 2) {
-    const baseStem = inf.slice(0, -2);
-    if (lower === baseStem + expectedEnding) {
-      return [
-        { text: clean.slice(0, clean.length - expectedEnding.length), isEnding: false },
-        { text: clean.slice(clean.length - expectedEnding.length), isEnding: true },
+  if (lexicalInfinitive && lexicalInfinitive.length >= 2) {
+    const baseStem = lexicalInfinitive.slice(0, -2);
+    if (stripAccents(lexicalGerund.toLowerCase()) === stripAccents(baseStem + expectedEnding)) {
+      parts = [
+        { text: lexicalGerund.slice(0, lexicalGerund.length - expectedEnding.length), isEnding: false },
+        { text: lexicalGerund.slice(lexicalGerund.length - expectedEnding.length), isEnding: true },
       ];
+    } else {
+      parts = [{ text: lexicalGerund, isEnding: false, isIrregular: true }];
     }
-    // Irregular gerund (siendo, yendo, durmiendo, pidiendo, diciendo, leyendo, oyendo, sintiendo, viniendo...) -> WHOLE WORD RED!
-    return [{ text: clean, isEnding: false, isIrregular: true }];
+  } else if (stripAccents(lexicalGerund.toLowerCase()).endsWith(expectedEnding) && lexicalGerund.length > expectedEnding.length) {
+    parts = [
+      { text: lexicalGerund.slice(0, lexicalGerund.length - expectedEnding.length), isEnding: false },
+      { text: lexicalGerund.slice(lexicalGerund.length - expectedEnding.length), isEnding: true },
+    ];
+  } else {
+    parts = [{ text: lexicalGerund, isEnding: false, isIrregular: true }];
   }
 
-  if (lower.endsWith(expectedEnding) && clean.length > expectedEnding.length) {
-    return [
-      { text: clean.slice(0, clean.length - expectedEnding.length), isEnding: false },
-      { text: clean.slice(clean.length - expectedEnding.length), isEnding: true },
-    ];
+  if (reflexive) {
+    parts.push({ text: "se", isEnding: false, isReflexive: true });
   }
-  return [{ text: clean, isEnding: false, isIrregular: true }];
+  return parts;
 }
 
 export function splitParticipleParts(
