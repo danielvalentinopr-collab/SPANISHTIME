@@ -96,7 +96,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "table" | "flashcards">("grid");
   const [globalFlashcardsOpen, setGlobalFlashcardsOpen] = useState(false);
-  const [flashcardScope, setFlashcardScope] = useState<string>("all");
+  const [flashcardScopes, setFlashcardScopes] = useState<string[]>(["all"]);
   const [searchQuery, setSearchQuery] = useState("");
   const [learnedIds, setLearnedIds] = useState<string[]>(() => {
     try {
@@ -181,10 +181,10 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
   }, []);
 
   const globalFlashcardWords = useMemo(() => {
-    if (flashcardScope === "all") return allWordsWithCategory.list;
-    const cat = VOCAB_CATEGORIES.find((c) => c.id === flashcardScope);
-    return cat ? cat.words : allWordsWithCategory.list;
-  }, [flashcardScope, allWordsWithCategory]);
+    if (flashcardScopes.includes("all") || flashcardScopes.length === 0) return allWordsWithCategory.list;
+    const selected = new Set(flashcardScopes);
+    return VOCAB_CATEGORIES.filter((cat) => selected.has(cat.id)).flatMap((cat) => cat.words);
+  }, [flashcardScopes, allWordsWithCategory]);
 
   const speakWord = (word: VocabWord) => {
     const text = word.article ? `${word.article} ${word.es}` : word.es;
@@ -193,59 +193,36 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
 
   // ================= VIEW 0: GLOBAL FLASHCARDS SECTION =================
   if (globalFlashcardsOpen) {
-    const selectedScopeCat = VOCAB_CATEGORIES.find((c) => c.id === flashcardScope);
+    const selectedScopeCats = VOCAB_CATEGORIES.filter((c) => flashcardScopes.includes(c.id));
+    const selectedScopeLabel = flashcardScopes.includes("all") ? "Tot vocabularul" : selectedScopeCats.map((c) => c.titleRo).join(" + ");
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 animate-fadeIn">
-        {/* Family scope selector */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setFlashcardScope("all")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-              flashcardScope === "all"
-                ? "bg-blue-600 text-white border-blue-600"
-                : "bg-white text-slate-600 border-slate-200 hover:border-blue-300"
-            }`}
-          >
-            Toate ({TOTAL_VOCAB_WORDS})
-          </button>
-          {VOCAB_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setFlashcardScope(cat.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                flashcardScope === cat.id
-                  ? "bg-blue-600 text-white border-blue-600"
-                  : "bg-white text-slate-600 border-slate-200 hover:border-blue-300"
-              }`}
-            >
-              {cat.titleRo}
-            </button>
-          ))}
+        {/* Multi-select vocabulary families */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500 mr-1">Selectează familiile:</span>
+            <button type="button" onClick={() => setFlashcardScopes(["all"])} className={"px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors " + (flashcardScopes.includes("all") ? "bg-blue-600 text-white border-blue-600" : "bg-white text-slate-600 border-slate-200 hover:border-blue-300")}>Toate ({TOTAL_VOCAB_WORDS})</button>
+            {VOCAB_CATEGORIES.map((cat) => {
+              const selected = flashcardScopes.includes(cat.id);
+              return <button key={cat.id} type="button" aria-pressed={selected} onClick={() => setFlashcardScopes((prev) => { const base = prev.includes("all") ? [] : prev; const next = base.includes(cat.id) ? base.filter((id) => id !== cat.id) : [...base, cat.id]; return next.length ? next : ["all"]; })} className={"px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors " + (selected ? "bg-blue-600 text-white border-blue-600" : "bg-white text-slate-600 border-slate-200 hover:border-blue-300")}>{cat.titleRo}</button>;
+            })}
+          </div>
+          <p className="text-xs text-slate-500">{flashcardScopes.includes("all") ? "Este selectat tot vocabularul." : globalFlashcardWords.length + " de cuvinte din " + flashcardScopes.length + " familii selectate."}</p>
         </div>
 
         <VocabFlashcards
-          key={flashcardScope}
+          key={flashcardScopes.join("|")}
           words={globalFlashcardWords}
           learnedIds={learnedIds}
           onToggleLearned={toggleLearned}
           onPractice={onFlashcardPractice}
-          title={selectedScopeCat ? `Flashcarduri — ${selectedScopeCat.titleRo}` : "Flashcarduri — Tot vocabularul"}
-          subtitle={
-            selectedScopeCat
-              ? `${selectedScopeCat.titleEs} · Exersează rapid cu carduri de întors și audio.`
-              : `Exersează toate cele ${TOTAL_VOCAB_WORDS} de cuvinte din cele ${VOCAB_CATEGORIES.length} familii.`
-          }
+          title={"Flashcarduri — " + selectedScopeLabel}
+          subtitle={"Exersează " + globalFlashcardWords.length + " de cuvinte din " + (flashcardScopes.includes("all") ? VOCAB_CATEGORIES.length : flashcardScopes.length) + " familii selectate."}
           onClose={() => {
             setGlobalFlashcardsOpen(false);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          wordCategoryLabel={
-            flashcardScope === "all"
-              ? (word) => allWordsWithCategory.map.get(word.id)
-              : undefined
-          }
+          wordCategoryLabel={(word) => allWordsWithCategory.map.get(word.id)}
         />
       </div>
     );
@@ -703,7 +680,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
         <button
           type="button"
           onClick={() => {
-            setFlashcardScope("all");
+            setFlashcardScopes(["all"]);
             setGlobalFlashcardsOpen(true);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
