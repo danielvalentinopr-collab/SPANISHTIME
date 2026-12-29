@@ -21,6 +21,7 @@ import { WORLD_CATEGORY } from "./vocabWorld";
 import { EXTENDED_CATEGORIES_A } from "./vocabExtendedA";
 import { EXTENDED_CATEGORIES_B } from "./vocabExtendedB";
 import { EXTENDED_CATEGORIES_C } from "./vocabExtendedC";
+import { DENTISTRY_CATEGORY } from "./vocabDentistry";
 
 export const VOCAB_CATEGORIES: VocabCategory[] = [
   WORLD_CATEGORY,
@@ -568,6 +569,7 @@ export const VOCAB_CATEGORIES: VocabCategory[] = [
   ...EXTENDED_CATEGORIES_A,
   ...EXTENDED_CATEGORIES_B,
   ...EXTENDED_CATEGORIES_C,
+  DENTISTRY_CATEGORY,
 ];
 
 export const TOTAL_VOCAB_WORDS = VOCAB_CATEGORIES.reduce(
