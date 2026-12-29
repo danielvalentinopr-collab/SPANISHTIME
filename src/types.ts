@@ -82,6 +82,7 @@ export type VocabCategoryId =
   | "body"
   | "nature"
   | "medical"
+  | "dental_medicine"
   | "professions"
   | "transport"
   | "travel"

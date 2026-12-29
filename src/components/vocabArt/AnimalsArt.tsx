@@ -620,4 +620,340 @@ export const ANIMALS_ART: Record<string, VocabArtEntry> = {
       </svg>
     ),
   },
+  octopus: {
+    bg: "bg-purple-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Flowing tentacles */}
+        <path d="M16 27c-3 5-8 5-8 10 0 2.5 2.5 3 4 1.5 1.5-1.5 1-4 4-6" fill="#9333EA" />
+        <path d="M32 27c3 5 8 5 8 10 0 2.5-2.5 3-4 1.5-1.5-1.5-1-4-4-6" fill="#9333EA" />
+        <path d="M18 29c-2 5-5 8-3 11 1.4 2 4 1 4-2 0-3 1-5 2-7" fill="#A855F7" />
+        <path d="M30 29c2 5 5 8 3 11-1.4 2-4 1-4-2 0-3-1-5-2-7" fill="#A855F7" />
+        <path d="M22 30c-1 4-1 9 1 11 1 1 2.5 0 2.5-2l-.5-9" fill="#C084FC" />
+        <path d="M26 30c1 4 1 9-1 11-1 1-2.5 0-2.5-2l.5-9" fill="#C084FC" />
+        {/* Round bulbous head */}
+        <ellipse cx="24" cy="19" rx="12" ry="11.5" fill="#A855F7" />
+        <path d="M16 14c2-3 5-4.5 8-4.5" stroke="#E9D5FF" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.7" />
+        {/* Eyes */}
+        <circle cx="19" cy="21" r="2.6" fill="#FFFFFF" />
+        <circle cx="29" cy="21" r="2.6" fill="#FFFFFF" />
+        <circle cx="19.4" cy="21.2" r="1.4" fill="#1E1B4B" />
+        <circle cx="29.4" cy="21.2" r="1.4" fill="#1E1B4B" />
+        {/* Tiny suction dots */}
+        <circle cx="11" cy="36" r="1" fill="#F3E8FF" />
+        <circle cx="37" cy="36" r="1" fill="#F3E8FF" />
+        <circle cx="17" cy="38" r="1" fill="#F3E8FF" />
+        <circle cx="31" cy="38" r="1" fill="#F3E8FF" />
+      </svg>
+    ),
+  },
+  squid: {
+    bg: "bg-rose-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Side fins */}
+        <path d="M24 6l-10 11 10 2 10-2Z" fill="#FB7185" />
+        {/* Streamlined mantle */}
+        <path d="M24 7c-6 6-7 13-6 20h12c1-7 0-14-6-20Z" fill="#F43F5E" />
+        {/* Tentacles */}
+        <path d="M19 27c-1 6-5 9-6 13" stroke="#E11D48" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+        <path d="M22 27c0 6-1 10-1 14" stroke="#FB7185" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <path d="M26 27c0 6 1 10 1 14" stroke="#FB7185" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <path d="M29 27c1 6 5 9 6 13" stroke="#E11D48" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+        {/* Eyes */}
+        <circle cx="20.5" cy="23.5" r="2.2" fill="#FFFFFF" />
+        <circle cx="27.5" cy="23.5" r="2.2" fill="#FFFFFF" />
+        <circle cx="20.5" cy="23.5" r="1.2" fill="#1E293B" />
+        <circle cx="27.5" cy="23.5" r="1.2" fill="#1E293B" />
+      </svg>
+    ),
+  },
+  crab: {
+    bg: "bg-red-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Legs */}
+        <path d="M13 27l-5 4M14 31l-4 5M35 27l5 4M34 31l4 5" stroke="#B91C1C" strokeWidth="2.4" strokeLinecap="round" />
+        {/* Claws */}
+        <path d="M15 21l-5-7c-3 2-3 7 0 9l5-2Z" fill="#EF4444" />
+        <path d="M33 21l5-7c3 2 3 7 0 9l-5-2Z" fill="#EF4444" />
+        <path d="M10 14l2.5 3.5-2.5 1.5" stroke="#FFFFFF" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+        <path d="M38 14l-2.5 3.5 2.5 1.5" stroke="#FFFFFF" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+        {/* Eye stalks */}
+        <line x1="19" y1="22" x2="18" y2="16" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="29" y1="22" x2="30" y2="16" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="18" cy="15.5" r="2.2" fill="#1E293B" />
+        <circle cx="30" cy="15.5" r="2.2" fill="#1E293B" />
+        {/* Shell */}
+        <ellipse cx="24" cy="28" rx="12" ry="8.5" fill="#EF4444" />
+        <ellipse cx="24" cy="26.5" rx="7" ry="4" fill="#FCA5A5" opacity="0.35" />
+      </svg>
+    ),
+  },
+  lobster: {
+    bg: "bg-orange-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Antennae */}
+        <path d="M21 15c-4-4-8-5-11-4M27 15c4-4 8-5 11-4" stroke="#991B1B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+        {/* Big claws */}
+        <path d="M18 20l-6-4c-4 1-5 6-2 9 2 2 5 1 6-1l2-4Z" fill="#DC2626" />
+        <path d="M30 20l6-4c4 1 5 6 2 9-2 2-5 1-6-1l-2-4Z" fill="#DC2626" />
+        {/* Segmented body */}
+        <ellipse cx="24" cy="21" rx="6" ry="7" fill="#EF4444" />
+        <rect x="19" y="26" width="10" height="4.5" rx="2" fill="#DC2626" />
+        <rect x="19.8" y="30" width="8.4" height="4" rx="1.8" fill="#EF4444" />
+        {/* Tail fan */}
+        <path d="M20 34l-4 6h16l-4-6Z" fill="#B91C1C" />
+        <circle cx="21.5" cy="17" r="1.4" fill="#0F172A" />
+        <circle cx="26.5" cy="17" r="1.4" fill="#0F172A" />
+      </svg>
+    ),
+  },
+  jellyfish: {
+    bg: "bg-cyan-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Translucent trailing tentacles */}
+        <path d="M16 25c-2 5 2 8-1 14" stroke="#06B6D4" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path d="M21 25c1 6-2 9 1 15" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path d="M27 25c-1 6 2 9-1 15" stroke="#67E8F9" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path d="M32 25c2 5-2 8 1 14" stroke="#06B6D4" strokeWidth="2" strokeLinecap="round" fill="none" />
+        {/* Bell dome */}
+        <path d="M11 25a13 14 0 0 1 26 0c-3 2-6 1-9 2s-5-2-8-1-6 1-9-1Z" fill="#22D3EE" />
+        <path d="M15 20a9 9 0 0 1 13-6" stroke="#CFFAFE" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.85" />
+        <circle cx="20" cy="21" r="1.2" fill="#0E7490" />
+        <circle cx="28" cy="21" r="1.2" fill="#0E7490" />
+      </svg>
+    ),
+  },
+  starfish: {
+    bg: "bg-orange-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        <path
+          d="M24 7l5 11 12 1.2-9 8.2 2.4 11.8L24 33l-10.4 6.2L16 27.4l-9-8.2 12-1.2L24 7Z"
+          fill="#F97316"
+          stroke="#EA580C"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <circle cx="24" cy="24" r="2.2" fill="#FED7AA" />
+        <circle cx="24" cy="15" r="1.2" fill="#FFEDD5" />
+        <circle cx="33" cy="21" r="1.2" fill="#FFEDD5" />
+        <circle cx="15" cy="21" r="1.2" fill="#FFEDD5" />
+        <circle cx="29.5" cy="32" r="1.2" fill="#FFEDD5" />
+        <circle cx="18.5" cy="32" r="1.2" fill="#FFEDD5" />
+      </svg>
+    ),
+  },
+  seahorse: {
+    bg: "bg-amber-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Back fin */}
+        <path d="M18 22l-6-3v8l6-2Z" fill="#FBBF24" />
+        {/* Curved body & snout */}
+        <path
+          d="M22 10c6 0 10 4 9 9l4 1c1 0 1 2 0 2l-5 .5c0 4 2 7 1 11-1 4-5 7-9 7-4 0-6-3-5-5 1-2 4-2 4 0 0 1 2 1 3-1 2-3-2-6-3-10-1-4 0-7 2-9-2-2-2-5 0-5Z"
+          fill="#F59E0B"
+          stroke="#D97706"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <path d="M23 19c2 1 2.5 5 1 8" stroke="#FEF3C7" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+        <circle cx="27" cy="15.5" r="1.6" fill="#1E293B" />
+      </svg>
+    ),
+  },
+  seal: {
+    bg: "bg-slate-100",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        <path d="M10 35c0-10 7-18 15-18 8 0 13 6 13 13 0 4-3 6-8 6H12c-1 0-2-.5-2-1Z" fill="#64748B" />
+        <ellipse cx="26" cy="24" rx="9" ry="8" fill="#94A3B8" />
+        <ellipse cx="27" cy="26.5" rx="5.2" ry="3.6" fill="#E2E8F0" />
+        <circle cx="22.5" cy="21.5" r="1.6" fill="#0F172A" />
+        <circle cx="30" cy="21.5" r="1.6" fill="#0F172A" />
+        <ellipse cx="27" cy="25.2" rx="1.8" ry="1.3" fill="#1E293B" />
+        <path d="M17 26.5h4M17 28.5h4M33 26.5h4M33 28.5h4" stroke="#334155" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M10 35l-4-5 3 7 4-1" fill="#475569" />
+      </svg>
+    ),
+  },
+  panda: {
+    bg: "bg-slate-100",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        <circle cx="14" cy="14" r="5" fill="#1E293B" />
+        <circle cx="34" cy="14" r="5" fill="#1E293B" />
+        <ellipse cx="24" cy="25" rx="14" ry="12.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.4" />
+        <ellipse cx="18" cy="23" rx="4.2" ry="5" transform="rotate(18 18 23)" fill="#1E293B" />
+        <ellipse cx="30" cy="23" rx="4.2" ry="5" transform="rotate(-18 30 23)" fill="#1E293B" />
+        <circle cx="18.6" cy="22.5" r="1.7" fill="#FFFFFF" />
+        <circle cx="29.4" cy="22.5" r="1.7" fill="#FFFFFF" />
+        <circle cx="18.6" cy="22.5" r="0.8" fill="#0F172A" />
+        <circle cx="29.4" cy="22.5" r="0.8" fill="#0F172A" />
+        <ellipse cx="24" cy="29" rx="2.6" ry="1.9" fill="#0F172A" />
+        <path d="M21 32.5q3 2.2 6 0" stroke="#334155" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  kangaroo: {
+    bg: "bg-amber-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Tail */}
+        <path d="M16 34c-5 2-8 2-10 0" stroke="#B45309" strokeWidth="4" strokeLinecap="round" fill="none" />
+        {/* Long ears */}
+        <ellipse cx="26" cy="10" rx="2.6" ry="6" transform="rotate(-14 26 10)" fill="#D97706" />
+        <ellipse cx="31" cy="11" rx="2.4" ry="5.5" transform="rotate(12 31 11)" fill="#B45309" />
+        {/* Body */}
+        <ellipse cx="22" cy="28" rx="8" ry="11" fill="#D97706" />
+        {/* Belly pouch */}
+        <path d="M19 29c1 5 6 6 9 2" fill="#FDE68A" />
+        {/* Head */}
+        <ellipse cx="30" cy="17" rx="6.5" ry="4.5" transform="rotate(-10 30 17)" fill="#D97706" />
+        <circle cx="31" cy="16" r="1.3" fill="#1E293B" />
+        <circle cx="36" cy="17.2" r="1.2" fill="#78350F" />
+        {/* Hind foot */}
+        <rect x="19" y="38" width="11" height="3.2" rx="1.6" fill="#92400E" />
+      </svg>
+    ),
+  },
+  koala: {
+    bg: "bg-slate-100",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Big fluffy round ears */}
+        <circle cx="12" cy="18" r="7.5" fill="#94A3B8" />
+        <circle cx="36" cy="18" r="7.5" fill="#94A3B8" />
+        <circle cx="12.5" cy="18.5" r="4.5" fill="#E2E8F0" />
+        <circle cx="35.5" cy="18.5" r="4.5" fill="#E2E8F0" />
+        {/* Face */}
+        <ellipse cx="24" cy="25" rx="12" ry="11" fill="#94A3B8" />
+        {/* Big oval dark nose */}
+        <ellipse cx="24" cy="27" rx="4" ry="5.5" fill="#334155" />
+        <circle cx="18.5" cy="22.5" r="1.8" fill="#0F172A" />
+        <circle cx="29.5" cy="22.5" r="1.8" fill="#0F172A" />
+        <path d="M22.5 24.5c0-1 1-1.6 1.5-1.6" stroke="#64748B" strokeWidth="1" fill="none" />
+      </svg>
+    ),
+  },
+  hippo: {
+    bg: "bg-indigo-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        <circle cx="16" cy="14" r="3.4" fill="#6366F1" />
+        <circle cx="32" cy="14" r="3.4" fill="#6366F1" />
+        <ellipse cx="24" cy="21" rx="10" ry="9" fill="#818CF8" />
+        {/* Broad snout */}
+        <rect x="10" y="23" width="28" height="14" rx="7" fill="#A5B4FC" />
+        <circle cx="18" cy="28" r="2" fill="#312E81" />
+        <circle cx="30" cy="28" r="2" fill="#312E81" />
+        <circle cx="19" cy="19.5" r="1.7" fill="#0F172A" />
+        <circle cx="29" cy="19.5" r="1.7" fill="#0F172A" />
+        {/* Cute tiny teeth */}
+        <rect x="17" y="34" width="3" height="2.6" rx="0.8" fill="#FFFFFF" />
+        <rect x="28" y="34" width="3" height="2.6" rx="0.8" fill="#FFFFFF" />
+      </svg>
+    ),
+  },
+  rhino: {
+    bg: "bg-slate-100",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Horn */}
+        <path d="M31 20l7-11 2 14Z" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.2" strokeLinejoin="round" />
+        {/* Ears */}
+        <ellipse cx="16" cy="15" rx="3" ry="5" transform="rotate(-18 16 15)" fill="#64748B" />
+        {/* Head */}
+        <path d="M10 24c0-7 6-11 13-11h6c6 0 11 5 11 11v6c0 4-3 7-7 7H17c-4 0-7-3-7-7v-6Z" fill="#64748B" />
+        <path d="M15 26c4-2 9-2 13 0" stroke="#475569" strokeWidth="1.4" fill="none" />
+        <circle cx="22" cy="22" r="1.8" fill="#0F172A" />
+        <circle cx="34" cy="30" r="1.3" fill="#1E293B" />
+      </svg>
+    ),
+  },
+  camel: {
+    bg: "bg-amber-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Humps */}
+        <path d="M10 29c0-8 5-12 9-12s6 5 9 5 5-5 8-5c3 0 5 5 5 12H10Z" fill="#D97706" />
+        {/* Neck & head */}
+        <path d="M10 29c-2-5-2-11 2-15h5l-2 15Z" fill="#B45309" />
+        <ellipse cx="12" cy="14" rx="5.5" ry="3.2" fill="#D97706" />
+        <circle cx="11" cy="13.2" r="1" fill="#1E293B" />
+        {/* Legs */}
+        <path d="M16 29v11M22 29v11M31 29v11M36 29v11" stroke="#92400E" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  squirrel: {
+    bg: "bg-orange-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Big fluffy curled tail */}
+        <path d="M18 35C8 34 6 20 13 13c5-5 12-3 12 4 0 5-5 6-5 11 0 3 2 5 4 7Z" fill="#EA580C" />
+        {/* Body */}
+        <ellipse cx="27" cy="31" rx="8" ry="9" fill="#F97316" />
+        <ellipse cx="30" cy="32" rx="4" ry="6" fill="#FFEDD5" />
+        {/* Head & ears */}
+        <path d="M25 17l1-5 4 4Z" fill="#C2410C" />
+        <circle cx="30" cy="19" r="6.5" fill="#F97316" />
+        <circle cx="32" cy="18" r="1.4" fill="#1E293B" />
+        <circle cx="36" cy="20" r="1.2" fill="#7C2D12" />
+        {/* Tiny acorn */}
+        <circle cx="36" cy="30" r="2.8" fill="#92400E" />
+      </svg>
+    ),
+  },
+  hedgehog: {
+    bg: "bg-amber-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Spiky back */}
+        <path d="M8 31l3-7-1-5 6 1 3-6 5 3 5-3 3 6 6-1-1 5 3 7H8Z" fill="#78350F" />
+        {/* Soft belly/face */}
+        <path d="M14 31c0-6 5-10 12-10 6 0 11 4 13 10-3 4-7 6-13 6s-9-2-12-6Z" fill="#FDE68A" />
+        <circle cx="31" cy="27" r="1.6" fill="#1E293B" />
+        <circle cx="38.5" cy="29.5" r="2" fill="#1E293B" />
+      </svg>
+    ),
+  },
+  bat: {
+    bg: "bg-indigo-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Scalloped wings */}
+        <path d="M24 22c-6-6-13-7-18-3 4 4 4 8 2 12 4-2 7-1 10 2 2-3 4-4 6-3 2-1 4 0 6 3 3-3 6-4 10-2-2-4-2-8 2-12-5-4-12-3-18 3Z" fill="#312E81" />
+        {/* Ears */}
+        <path d="M20 19l-1-6 4 4Z" fill="#4338CA" />
+        <path d="M28 19l1-6-4 4Z" fill="#4338CA" />
+        {/* Body */}
+        <ellipse cx="24" cy="23" rx="5.5" ry="7" fill="#4338CA" />
+        <circle cx="22" cy="21" r="1.3" fill="#FDE047" />
+        <circle cx="26" cy="21" r="1.3" fill="#FDE047" />
+      </svg>
+    ),
+  },
+  snail: {
+    bg: "bg-lime-50",
+    svg: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        {/* Soft body */}
+        <path d="M8 34c3-2 7-2 12-2h14c3 0 6-3 6-7 0-2-2-3-3-1-1 3-3 4-5 4H12c-3 0-5 2-4 6Z" fill="#A3E635" />
+        {/* Eye stalks */}
+        <line x1="36" y1="26" x2="38" y2="17" stroke="#65A30D" strokeWidth="1.8" strokeLinecap="round" />
+        <line x1="39" y1="27" x2="42" y2="19" stroke="#65A30D" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="38" cy="16.5" r="1.6" fill="#1E293B" />
+        <circle cx="42" cy="18.5" r="1.6" fill="#1E293B" />
+        {/* Spiral shell */}
+        <circle cx="21" cy="24" r="10" fill="#D97706" />
+        <circle cx="21" cy="24" r="6.5" fill="none" stroke="#FDE68A" strokeWidth="2" />
+        <circle cx="21" cy="24" r="2.6" fill="none" stroke="#FDE68A" strokeWidth="2" />
+      </svg>
+    ),
+  },
 };
