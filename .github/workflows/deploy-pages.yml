@@ -34,7 +34,43 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build static site
+      - name: Prepare full-bleed iOS icon\n        run: |\n          python3 -m pip install --quiet Pillow\n          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          
+          def prepare(source, target):
+              im = Image.open(source).convert("RGB")
+              px = im.load()
+              w, h = im.size
+              points = []
+              for y in range(h):
+                  for x in range(w):
+                      r, g, b = px[x, y]
+                      if max(r, g, b) - min(r, g, b) > 55 and max(r, g, b) > 100:
+                          points.append((x, y))
+              if not points:
+                  raise RuntimeError(f"No colored icon area detected in {source}")
+              left = min(p[0] for p in points)
+              top = min(p[1] for p in points)
+              right = max(p[0] for p in points) + 1
+              bottom = max(p[1] for p in points) + 1
+              side = min(right - left, bottom - top)
+              cx, cy = (left + right) // 2, (top + bottom) // 2
+              half = side // 2
+              crop = im.crop((cx-half, cy-half, cx+half, cy+half))
+              crop = crop.resize((1100, 1100), Image.Resampling.LANCZOS)
+              crop = crop.crop((38, 38, 1062, 1062))
+              bg = im.getpixel((w // 2, max(5, int(h * 0.08))))
+              canvas = Image.new("RGB", (1024, 1024), bg)
+              mask = Image.new("L", (1024, 1024), 0)
+              ImageDraw.Draw(mask).rounded_rectangle((0, 0, 1023, 1023), radius=190, fill=255)
+              canvas.paste(crop.resize((1024, 1024), Image.Resampling.LANCZOS), (0, 0), mask)
+              Path(target).parent.mkdir(parents=True, exist_ok=True)
+              canvas.save(target, "PNG", optimize=True)
+          
+          prepare("public/assets/aistudio/DD679FC2-9E5A-444E-99AB-CE75B5108110.png", "public/ios-true-icon.png")
+          print("Prepared Spanish Time iOS icon")
+          PY\n\n      - name: Build static site
         run: npx vite build
 
       - name: Add 404 SPA fallback
