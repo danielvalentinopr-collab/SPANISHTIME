@@ -777,7 +777,7 @@ const RAW_VOCAB_CATEGORIES: VocabCategory[] = [
   ...EXTENDED_CATEGORIES_A,
   ...EXTENDED_CATEGORIES_B,
   ...EXTENDED_CATEGORIES_C,
-  { ...DENTAL_CATEGORY, bannerImage: medicalBanner },
+  { ...DENTAL_CATEGORY, bannerImage: "https://lirp.cdn-website.com/9cb3d68f/dms3rep/multi/opt/clinica-dentale-cusio-borgomanero_7-1920w.jpg" },
 ];
 
 // Keep each vocabulary family exactly once. Some imported legacy blocks repeat
