@@ -777,7 +777,7 @@ export const VOCAB_CATEGORIES: VocabCategory[] = [
   ...EXTENDED_CATEGORIES_A,
   ...EXTENDED_CATEGORIES_B,
   ...EXTENDED_CATEGORIES_C,
-  DENTAL_CATEGORY,
+  { ...DENTAL_CATEGORY, bannerImage: medicalBanner },
 ];
 
 export const TOTAL_VOCAB_WORDS = VOCAB_CATEGORIES.reduce(
