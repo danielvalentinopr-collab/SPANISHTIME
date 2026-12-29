@@ -35,11 +35,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       <main className="relative z-10 w-full max-w-[360px] flex flex-col items-center text-center space-y-9">
         {/* Emblem + Wordmark */}
         <div className="flex flex-col items-center space-y-5">
-          <div className="w-20 h-20 rounded-[24px] overflow-hidden shadow-[0_10px_28px_-6px_rgba(32,99,229,0.48)] ring-1 ring-black/5">
+          <div className="flex justify-center">
             <img
               src={`${import.meta.env.BASE_URL}icon.svg`}
               alt="SPANISH TIME"
-              className="w-full h-full object-cover block"
+              width={56}
+              height={56}
+              className="w-14 h-14 block"
             />
           </div>
 
