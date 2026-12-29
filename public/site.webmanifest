@@ -11,9 +11,9 @@
   "theme_color": "#2563EB",
   "icons": [
     {
-      "src": "/ios-true-icon.png",
+      "src": "/assets/aistudio/C3B21CB7-EB58-435F-887D-352FA50CA509.jpeg",
       "sizes": "1024x1024",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
