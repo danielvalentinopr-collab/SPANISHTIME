@@ -96,7 +96,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "table" | "flashcards">("grid");
   const [globalFlashcardsOpen, setGlobalFlashcardsOpen] = useState(false);
-  const [flashcardScope, setFlashcardScope] = useState<string>("all");
+  const [flashcardScopes, setFlashcardScopes] = useState<string[]>(() => VOCAB_CATEGORIES.map((cat) => cat.id));
   const [searchQuery, setSearchQuery] = useState("");
   const [learnedIds, setLearnedIds] = useState<string[]>(() => {
     try {
@@ -180,11 +180,13 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
     return { list, map };
   }, []);
 
-  const globalFlashcardWords = useMemo(() => {
-    if (flashcardScope === "all") return allWordsWithCategory.list;
-    const cat = VOCAB_CATEGORIES.find((c) => c.id === flashcardScope);
-    return cat ? cat.words : allWordsWithCategory.list;
-  }, [flashcardScope, allWordsWithCategory]);
+  const globalFlashcardWords = useMemo(
+    () =>
+      VOCAB_CATEGORIES
+        .filter((cat) => flashcardScopes.includes(cat.id))
+        .flatMap((cat) => cat.words),
+    [flashcardScopes]
+  );
 
   const speakWord = (word: VocabWord) => {
     const text = word.article ? `${word.article} ${word.es}` : word.es;
@@ -193,60 +195,90 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
 
   // ================= VIEW 0: GLOBAL FLASHCARDS SECTION =================
   if (globalFlashcardsOpen) {
-    const selectedScopeCat = VOCAB_CATEGORIES.find((c) => c.id === flashcardScope);
+    const selectedScopeCats = VOCAB_CATEGORIES.filter((cat) =>
+      flashcardScopes.includes(cat.id)
+    );
+    const allScopesSelected = flashcardScopes.length === VOCAB_CATEGORIES.length;
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 animate-fadeIn">
-        {/* Family scope selector */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setFlashcardScope("all")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-              flashcardScope === "all"
-                ? "bg-blue-600 text-white border-blue-600"
-                : "bg-white text-slate-600 border-slate-200 hover:border-blue-300"
-            }`}
-          >
-            Toate ({TOTAL_VOCAB_WORDS})
-          </button>
-          {VOCAB_CATEGORIES.map((cat) => (
+        {/* Select one or several word families */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Alege categoriile pentru test
+            </span>
+            <span className="text-xs font-semibold text-blue-600 tabular-nums">
+              {selectedScopeCats.length} / {VOCAB_CATEGORIES.length} selectate
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              key={cat.id}
               type="button"
-              onClick={() => setFlashcardScope(cat.id)}
+              aria-pressed={allScopesSelected}
+              onClick={() => setFlashcardScopes(VOCAB_CATEGORIES.map((cat) => cat.id))}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                flashcardScope === cat.id
+                allScopesSelected
                   ? "bg-blue-600 text-white border-blue-600"
                   : "bg-white text-slate-600 border-slate-200 hover:border-blue-300"
               }`}
             >
-              {cat.titleRo}
+              Toate ({TOTAL_VOCAB_WORDS})
             </button>
-          ))}
+            {VOCAB_CATEGORIES.map((cat) => {
+              const selected = flashcardScopes.includes(cat.id);
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() =>
+                    setFlashcardScopes((prev) =>
+                      selected ? prev.filter((id) => id !== cat.id) : [...prev, cat.id]
+                    )
+                  }
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                    selected
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white text-slate-600 border-slate-200 hover:border-blue-300"
+                  }`}
+                >
+                  {cat.titleRo} ({cat.words.length})
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <VocabFlashcards
-          key={flashcardScope}
-          words={globalFlashcardWords}
-          learnedIds={learnedIds}
-          onToggleLearned={toggleLearned}
-          onPractice={onFlashcardPractice}
-          title={selectedScopeCat ? `Flashcarduri — ${selectedScopeCat.titleRo}` : "Flashcarduri — Tot vocabularul"}
-          subtitle={
-            selectedScopeCat
-              ? `${selectedScopeCat.titleEs} · Exersează rapid cu carduri de întors și audio.`
-              : `Exersează toate cele ${TOTAL_VOCAB_WORDS} de cuvinte din cele ${VOCAB_CATEGORIES.length} familii.`
-          }
-          onClose={() => {
-            setGlobalFlashcardsOpen(false);
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          wordCategoryLabel={
-            flashcardScope === "all"
-              ? (word) => allWordsWithCategory.map.get(word.id)
-              : undefined
-          }
-        />
+        {selectedScopeCats.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+            Selectează cel puțin o categorie pentru a începe testul.
+          </div>
+        ) : (
+          <VocabFlashcards
+            key={flashcardScopes.join("|")}
+            words={globalFlashcardWords}
+            learnedIds={learnedIds}
+            onToggleLearned={toggleLearned}
+            onPractice={onFlashcardPractice}
+            title={
+              allScopesSelected
+                ? "Flashcarduri — Tot vocabularul"
+                : selectedScopeCats.length === 1
+                  ? `Flashcarduri — ${selectedScopeCats[0].titleRo}`
+                  : `Flashcarduri — ${selectedScopeCats.length} categorii selectate`
+            }
+            subtitle={
+              allScopesSelected
+                ? `Exersează toate cele ${TOTAL_VOCAB_WORDS} de cuvinte din cele ${VOCAB_CATEGORIES.length} familii.`
+                : `Exersează ${globalFlashcardWords.length} de cuvinte din ${selectedScopeCats.length} categorii selectate.`
+            }
+            onClose={() => {
+              setGlobalFlashcardsOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            wordCategoryLabel={(word) => allWordsWithCategory.map.get(word.id)}
+          />
+        )}
       </div>
     );
   }

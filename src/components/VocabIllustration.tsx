@@ -109,6 +109,7 @@ import { NATURE_ART } from "./vocabArt/NatureArt";
 import { EVERYDAY_ART } from "./vocabArt/EverydayArt";
 import { DOMAINS_ART } from "./vocabArt/DomainsArt";
 import { MORE_ART } from "./vocabArt/MoreArt";
+import { SPECIAL_ART } from "./vocabArt/SpecialArt";
 import { FlagSvg } from "./vocabArt/FlagIcon";
 
 interface VocabIllustrationProps {
@@ -484,6 +485,7 @@ const ALL_ART: Record<string, VocabArtEntry> = {
   ...EVERYDAY_ART,
   ...DOMAINS_ART,
   ...MORE_ART,
+  ...SPECIAL_ART,
 };
 
 const LUCIDE_MAP: Record<
