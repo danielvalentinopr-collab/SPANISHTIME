@@ -96,7 +96,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "table" | "flashcards">("grid");
   const [globalFlashcardsOpen, setGlobalFlashcardsOpen] = useState(false);
-  const [flashcardScopes, setFlashcardScopes] = useState<string[]>(() => VOCAB_CATEGORIES.map((cat) => cat.id));
+  const [flashcardScopes, setFlashcardScopes] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [learnedIds, setLearnedIds] = useState<string[]>(() => {
     try {
@@ -118,6 +118,19 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
   const activeCategory: VocabCategory | undefined = VOCAB_CATEGORIES.find(
     (c) => c.id === selectedCategoryId
   );
+
+  // Open a category directly at its vocabulary, without leaving the user
+  // at the category hub or making them scroll past unrelated content.
+  useEffect(() => {
+    if (!activeCategory) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById("vocab-category-words")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeCategory?.id]);
 
   const toggleLearned = (wordId: string) => {
     setLearnedIds((prev) => {
@@ -215,14 +228,14 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
             <button
               type="button"
               aria-pressed={allScopesSelected}
-              onClick={() => setFlashcardScopes(VOCAB_CATEGORIES.map((cat) => cat.id))}
+              onClick={() => setFlashcardScopes((prev) => prev.length === VOCAB_CATEGORIES.length ? [] : VOCAB_CATEGORIES.map((cat) => cat.id))}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 allScopesSelected
                   ? "bg-blue-600 text-white border-blue-600"
                   : "bg-white text-slate-600 border-slate-200 hover:border-blue-300"
               }`}
             >
-              Toate ({TOTAL_VOCAB_WORDS})
+              {allScopesSelected ? "Deselectează toate" : "Selectează toate"}
             </button>
             {VOCAB_CATEGORIES.map((cat) => {
               const selected = flashcardScopes.includes(cat.id);
@@ -417,6 +430,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
         </div>
 
         {/* CONTENT: FLASHCARDS / GRID / TABLE VIEW */}
+        <div id="vocab-category-words" className="scroll-mt-5">
         {viewMode === "flashcards" ? (
           <VocabFlashcards
             key={activeCategory.id}
@@ -695,6 +709,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
             </div>
           </div>
         )}
+        </div>
       </div>
     );
   }
@@ -735,7 +750,6 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
         <button
           type="button"
           onClick={() => {
-            setFlashcardScopes(VOCAB_CATEGORIES.map((cat) => cat.id));
             setGlobalFlashcardsOpen(true);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
