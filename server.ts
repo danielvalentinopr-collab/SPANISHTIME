@@ -823,6 +823,7 @@ app.post("/api/translate/breakdown", async (req, res) => {
 Your absolute #1 priority is 100% GRAMMATICAL, LEXICAL, AND ORTHOGRAPHIC ACCURACY.
 
 STRICT TRANSLATION RULES:
+0. NEVER OMIT ANY PART OF THE INPUT. Translate the ENTIRE input, including every word, short phrase, repeated word, adjective, noun, and trailing text. Do not stop after translating the first recognizable word. Before returning JSON, compare the input and translatedText word by word and verify that every meaningful source word has a corresponding meaning in the translation. For short lists or two-word inputs, translate BOTH items and preserve their relationship/order. If a word is ambiguous or misspelled, use the surrounding words to infer the most likely meaning; if two meanings remain plausible, preserve the ambiguity with a concise note in castellanoAdvice rather than silently dropping the word.
 1. Romanian -> Spanish (Castellano):
    - Produce 100% correct, idiomatic Peninsular Spanish (Castellano from Spain).
    - MANDATORY exact diacritics and punctuation: á, é, í, ó, ú, ü, ñ, ¿...?, ¡...!.
@@ -838,6 +839,8 @@ STRICT TRANSLATION RULES:
 
 WORD ALIGNMENT RULES ("alignmentPairs"):
 - Every meaningful word or tight multi-word phrase in sourceText MUST be mapped to its EXACT corresponding word/phrase in translatedText.
+- COVERAGE IS MANDATORY: create alignmentPairs for ALL meaningful source words. Never return only the first word when the input contains multiple words. For an input such as "cometa zmeu", both "cometa" AND "zmeu" must be represented in translatedText and alignmentPairs (using the correct contextual senses).
+- Do not merge away a source word unless its meaning is genuinely expressed by a natural target-language phrase; explain such cases in the relevant pair.
 - The concatenation of all targetToken values should read accurately and naturally, matching translatedText closely.
 - Assign role, lemma, and concise Romanian explanation accurately (mention exact tense, mood, person, gender, number, and any key Spain rule).
 - Use colors ONLY from: #2563eb, #059669, #d97706, #db2777, #7c3aed, #0891b2, #dc2626, #4f46e5, #0d9488, #ea580c.
