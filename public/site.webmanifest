@@ -11,13 +11,13 @@
   "theme_color": "#2563EB",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/ios-true-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/apple-touch-icon.png",
+      "src": "/ios-true-icon.png",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
