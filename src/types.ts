@@ -103,7 +103,8 @@ export type VocabCategoryId =
   | "materials_shapes"
   | "culture_traditions"
   | "pronouns_grammar"
-  | "cooking_spices";
+  | "cooking_spices"
+  | "dentistry";
 
 export interface VocabWord {
   id: string;
