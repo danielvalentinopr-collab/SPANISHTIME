@@ -735,7 +735,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
         <button
           type="button"
           onClick={() => {
-            setFlashcardScope("all");
+            setFlashcardScopes(VOCAB_CATEGORIES.map((cat) => cat.id));
             setGlobalFlashcardsOpen(true);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
