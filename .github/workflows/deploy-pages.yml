@@ -33,6 +33,22 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Prepare enlarged iOS and browser icons
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          source = Image.open("public/assets/aistudio/C3B21CB7-EB58-435F-887D-352FA50CA509.jpeg").convert("RGB")
+          w, h = source.size
+          dx, dy = int(w * 0.06), int(h * 0.06)
+          enlarged = source.crop((dx, dy, w-dx, h-dy)).resize((1024, 1024), Image.Resampling.LANCZOS)
+          Path("public").mkdir(exist_ok=True)
+          enlarged.save("public/apple-touch-icon.png", "PNG", optimize=True)
+          enlarged.resize((32, 32), Image.Resampling.LANCZOS).save("public/favicon-32x32.png", "PNG", optimize=True)
+          print("Prepared enlarged SpanishTime icons")
+          PY
+
       - name: Build static site
         run: npx vite build
 
