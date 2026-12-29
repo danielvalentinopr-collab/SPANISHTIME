@@ -353,7 +353,7 @@ export const VOCAB_CATEGORIES: VocabCategory[] = [
       { id: "bd-28", article: "la", es: "ceja", plural: "las cejas", ro: "sprânceană", pronunciation: "the-ha", exampleEs: "Se arqueó una ceja con sorpresa.", exampleRo: "A ridicat o sprânceană cu uimire.", iconKey: "eyebrow" },
       { id: "bd-29", article: "la", es: "cintura", plural: "las cinturas", ro: "talie / mijloc", pronunciation: "thin-tu-ra", exampleEs: "Este cinturón me queda justo en la cintura.", exampleRo: "Cureaua aceasta îmi vine exact pe talie.", iconKey: "waist" },
       { id: "bd-30", article: "la", es: "piel", plural: "las pieles", ro: "piele", pronunciation: "piel", exampleEs: "Protege la piel del sol en verano.", exampleRo: "Protejează-ți pielea de soare vara.", iconKey: "skin" },
-      { id: "bd-31", article: "el", es: "estómago", plural: "los estómagos", ro: "stomac", pronunciation: "es-to-ma-go", exampleEs: "Tengo el estómago delicado h
+      { id: "bd-31", article: "el", es: "estómago", plural: "los estómagos", ro: "stomac", pronunciation: "es-to-ma-go", exampleEs: "Tengo el estómago delicado hoy.", exampleRo: "Am stomacul sensibil.", iconKey: "stomach" },
   {
     id: "colors",
     titleRo: "Culori",
