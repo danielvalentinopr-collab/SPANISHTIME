@@ -93,7 +93,7 @@ const SCIENCE_ROWS: Row[] = [
   ["scn-2", "el", "espacio", "los espacios", "spațiu (cosmic)", "es-pa-thio", "Los astronautas viajan al espacio.", "Astronauții călătoresc în spațiu.", "star"],
   ["scn-3", "el", "universo", "", "univers", "u-ni-ver-so", "El universo es inmenso.", "Universul este imens.", "sparkles"],
   ["scn-4", "la", "galaxia", "las galaxias", "galaxie", "ga-lax-ia", "Vivimos en la Vía Láctea.", "Trăim în Calea Lactee.", "sparkles"],
-  ["scn-5", "el", "planeta", "los planetas", "planetă", "pla-ne-ta", "Excepție: el planeta este masculin!", "Planeta Pământ este casa noastră.", "globe"],
+  ["scn-5", "el", "planeta", "los planetas", "planetă", "pla-ne-ta", "Excepție: el planeta este masculin!", "Planeta Pământ este casa noastră.", "planet_earth"],
   ["scn-6", "la", "Tierra", "", "Pământul (Terra)", "tie-rra", "La Tierra gira alrededor del Sol.", "Pământul se învârte în jurul Soarelui.", "planet_earth"],
   ["scn-51", "", "Mercurio", "", "Mercur (planeta)", "mer-cu-rio", "Mercurio es el planeta más cercano al Sol.", "Mercur este planeta cea mai apropiată de Soare.", "planet_mercury"],
   ["scn-52", "", "Venus", "", "Venus (planeta)", "ve-nus", "Venus brilla mucho al amanecer.", "Venus strălucește puternic în zori.", "planet_venus"],
