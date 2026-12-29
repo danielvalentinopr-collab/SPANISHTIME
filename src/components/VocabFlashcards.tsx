@@ -53,14 +53,20 @@ export const VocabFlashcards: React.FC<VocabFlashcardsProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const wordsSignature = useMemo(
-    () => words.map((w) => w.id).join("|"),
+  // Guard against repeated IDs in source data so one word creates one card.
+  const uniqueWords = useMemo(
+    () => Array.from(new Map(words.map((word) => [word.id, word])).values()),
     [words]
+  );
+
+  const wordsSignature = useMemo(
+    () => uniqueWords.map((w) => w.id).join("|"),
+    [uniqueWords]
   );
 
   // Always reshuffle whenever the active word set changes (opening flashcards, switching category, filtering)
   useEffect(() => {
-    setShuffleOrder(shuffleWordIds(words));
+    setShuffleOrder(shuffleWordIds(uniqueWords));
     setCurrentIndex(0);
     setIsFlipped(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -68,8 +74,8 @@ export const VocabFlashcards: React.FC<VocabFlashcardsProps> = ({
 
   const deck = useMemo(() => {
     const filtered = onlyUnlearned
-      ? words.filter((w) => !learnedIds.includes(w.id))
-      : words;
+      ? uniqueWords.filter((w) => !learnedIds.includes(w.id))
+      : uniqueWords;
 
     const indexMap = new Map<string, number>(
       shuffleOrder.map((id, idx) => [id, idx])
@@ -79,28 +85,28 @@ export const VocabFlashcards: React.FC<VocabFlashcardsProps> = ({
       const ib = indexMap.get(b.id) ?? 9999;
       return ia - ib;
     });
-  }, [words, learnedIds, onlyUnlearned, shuffleOrder]);
+  }, [uniqueWords, learnedIds, onlyUnlearned, shuffleOrder]);
 
   const safeIndex = deck.length === 0 ? 0 : Math.min(currentIndex, deck.length - 1);
   const currentWord = deck[safeIndex];
 
   const handleShuffle = useCallback(() => {
-    setShuffleOrder(shuffleWordIds(words));
+    setShuffleOrder(shuffleWordIds(uniqueWords));
     setCurrentIndex(0);
     setIsFlipped(false);
-  }, [words]);
+  }, [uniqueWords]);
 
   const handleNext = useCallback(() => {
     if (deck.length === 0) return;
     setIsFlipped(false);
     if (safeIndex + 1 >= deck.length && deck.length > 1) {
       // Fresh random order every time a pass finishes
-      setShuffleOrder(shuffleWordIds(words));
+      setShuffleOrder(shuffleWordIds(uniqueWords));
       setCurrentIndex(0);
     } else {
       setCurrentIndex((prev) => (prev + 1) % deck.length);
     }
-  }, [deck.length, safeIndex, words]);
+  }, [deck.length, safeIndex, uniqueWords]);
 
   const handlePrev = useCallback(() => {
     if (deck.length === 0) return;
@@ -140,7 +146,7 @@ export const VocabFlashcards: React.FC<VocabFlashcardsProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleFlip, handleNext, handlePrev]);
 
-  const learnedInSource = words.filter((w) => learnedIds.includes(w.id)).length;
+  const learnedInSource = uniqueWords.filter((w) => learnedIds.includes(w.id)).length;
   const progressPct =
     deck.length > 0 ? Math.round(((safeIndex + 1) / deck.length) * 100) : 0;
 
@@ -172,7 +178,7 @@ export const VocabFlashcards: React.FC<VocabFlashcardsProps> = ({
 
           <div className="text-xs sm:text-sm font-medium text-slate-500 tabular-nums shrink-0">
             <span className="font-bold text-blue-600">{learnedInSource}</span> /{" "}
-            {words.length} învățate
+            {uniqueWords.length} învățate
           </div>
         </div>
       )}
