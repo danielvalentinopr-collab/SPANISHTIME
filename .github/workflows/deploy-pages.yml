@@ -34,7 +34,10 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Prepare full-bleed iOS icon\n        run: |\n          python3 -m pip install --quiet Pillow\n          python3 - <<'PY'
+      - name: Prepare full-bleed iOS icon
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
           from PIL import Image, ImageDraw
           from pathlib import Path
           
@@ -70,7 +73,9 @@ jobs:
           
           prepare("public/assets/aistudio/DD679FC2-9E5A-444E-99AB-CE75B5108110.png", "public/ios-true-icon.png")
           print("Prepared Spanish Time iOS icon")
-          PY\n\n      - name: Build static site
+          PY
+
+      - name: Build static site
         run: npx vite build
 
       - name: Add 404 SPA fallback
