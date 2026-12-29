@@ -23,7 +23,7 @@ import { EXTENDED_CATEGORIES_B } from "./vocabExtendedB";
 import { EXTENDED_CATEGORIES_C } from "./vocabExtendedC";
 import { DENTAL_CATEGORY } from "./vocabDental";
 
-export const VOCAB_CATEGORIES: VocabCategory[] = [
+const RAW_VOCAB_CATEGORIES: VocabCategory[] = [
   WORLD_CATEGORY,
   {
     id: "fruits",
@@ -779,6 +779,23 @@ export const VOCAB_CATEGORIES: VocabCategory[] = [
   ...EXTENDED_CATEGORIES_C,
   { ...DENTAL_CATEGORY, bannerImage: medicalBanner },
 ];
+
+// Keep each vocabulary family exactly once. Some imported legacy blocks repeat
+// entire families; deduplicating by category and word ID prevents repeated
+// category chips and duplicate flashcards while preserving the first entry.
+export const VOCAB_CATEGORIES: VocabCategory[] = Array.from(
+  new Map(
+    RAW_VOCAB_CATEGORIES.map((category) => [
+      category.id,
+      {
+        ...category,
+        words: Array.from(
+          new Map(category.words.map((word) => [word.id, word])).values()
+        ),
+      },
+    ])
+  ).values()
+);
 
 export const TOTAL_VOCAB_WORDS = VOCAB_CATEGORIES.reduce(
   (sum, cat) => sum + cat.words.length,
